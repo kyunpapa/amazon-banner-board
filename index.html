@@ -1,1 +1,402 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>아마존 브랜드스토어 배너 레퍼런스</title><meta http-equiv="refresh" content="0;url=./Amazon%20brandstore%20banner%20board.html"><a href="./Amazon%20brandstore%20banner%20board.html">배너 보드 열기</a></html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아마존 브랜드스토어 배너 레퍼런스</title>
+<meta name="description" content="스킨케어 브랜드들의 아마존 브랜드스토어 배너 레퍼런스 보드. 브랜드·구분·시즌·포맷별 필터와 실시간 레퍼런스 업로드.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#121417;--mute:#5d636c;--line:#e6e8ec;--card:#f4f5f7;--ac:#1f4bff;--acs:#e8edff;--ok:#0d8a4f;--bad:#d4372c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}a{color:var(--ac)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{padding:40px 0 18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:end}
+.top h1{font-size:clamp(30px,4.6vw,48px);font-weight:900;letter-spacing:-.02em}
+.top p{color:var(--mute);margin:12px 0 0;max-width:60ch}
+.hact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.btn{white-space:nowrap;min-height:42px;display:inline-flex;align-items:center;gap:6px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer;text-decoration:none}
+.btn.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+.live{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.live.on::before{background:var(--ok);box-shadow:0 0 0 3px rgb(13 138 79/.18)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats div{background:var(--card);border-radius:14px;padding:14px 16px}
+.stats b{display:block;font-size:30px;font-weight:900;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.cal{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:6px}
+.cal i{font-style:normal;font-size:12px;color:var(--mute);text-align:center}
+.cal s{text-decoration:none;grid-row:2;height:34px;border-radius:8px;background:var(--ac);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px;white-space:nowrap;overflow:hidden}
+@media(max-width:860px){.top{grid-template-columns:1fr}}
+
+.ins{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0}
+.ins h2{font-size:20px;font-weight:900;margin-bottom:12px}
+.ins ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px}
+.ins li{font-size:15px}.ins li b{display:block;font-size:16px;margin-bottom:2px}
+@media(max-width:860px){.ins ol{grid-template-columns:1fr}}
+
+.bar{position:sticky;top:0;z-index:5;background:rgb(255 255 255/.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-top:10px;padding-bottom:10px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>span,.grp>label{font-size:13px;color:var(--mute);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 13px;min-height:36px;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input[type=text],input[type=url],input[type=password],input[type=date]{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+.bar select{width:auto}
+#cnt{margin-left:auto;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.bar{position:static}#cnt{margin-left:0}}
+
+main{padding:10px 0 40px}
+.sec{margin-top:28px}
+.sec h3{font-size:22px;font-weight:900;display:flex;gap:10px;align-items:baseline}
+.sec h3 small{font-size:14px;color:var(--mute);font-weight:500}
+.sec p.sub{margin:4px 0 12px;color:var(--mute);font-size:14px}
+.grid{columns:3 340px;column-gap:14px}
+.grid.strips{columns:2 420px}
+.card{break-inside:avoid;margin:0 0 14px;cursor:zoom-in;display:block;width:100%;text-align:left;border:0;padding:0;background:none;position:relative}
+.card img{display:block;width:100%;height:auto;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.card .m{display:flex;gap:8px;align-items:baseline;padding:7px 2px 0;font-size:14px}
+.card .m b{font-weight:700;white-space:nowrap}
+.card .m span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .m em{margin-left:auto;font-style:normal;font-size:12px;padding:1px 7px;border-radius:6px;background:var(--acs);color:var(--ac);white-space:nowrap}
+.card .new{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;background:var(--ink);color:#fff;border-radius:6px;padding:2px 7px}
+
+dialog{border:0;padding:0;max-width:min(1100px,94vw);width:100%;background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 20px 60px rgb(0 0 0/.18)}
+dialog::backdrop{background:rgb(18 20 23/.55)}
+#dlg img{display:block;width:100%;max-height:72vh;object-fit:contain;background:var(--card)}
+.dv{padding:16px 20px 20px;display:grid;gap:6px}
+.dv h4{margin:0;font-size:20px}
+.dv .row{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute)}
+.dv .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn.del{color:var(--bad);border-color:#f1c9c5}
+.btn.del.arm{background:var(--bad);color:#fff;border-color:var(--bad)}
+
+#up{max-width:min(720px,94vw);max-height:92vh;overflow:auto}
+.uf{padding:22px 22px 20px;display:grid;gap:14px}
+.uf h4{margin:0;font-size:22px;font-weight:900}
+.uf .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.uf .two{grid-template-columns:1fr}}
+.fl{display:grid;gap:5px;font-size:13px;color:var(--mute)}
+.fl b{color:var(--ink);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--ink)}
+.seg input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--ac);outline-offset:2px}
+.drop{border:1.5px dashed #c9ced6;border-radius:12px;padding:18px;text-align:center;color:var(--mute);font-size:14px;cursor:pointer;background:#fafbfc}
+.drop.over{border-color:var(--ac);background:var(--acs)}
+.prev{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.prev figure{margin:0;width:120px;font-size:11px;color:var(--mute)}
+.prev img{width:120px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.msg{font-size:14px;min-height:1.5em}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.tok{border-top:1px solid var(--line);padding-top:12px}
+.tok summary{cursor:pointer;font-size:14px;font-weight:700}
+.tok p{font-size:13px;color:var(--mute);margin:8px 0}
+.uact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <div>
+    <h1>아마존 브랜드스토어<br>배너 레퍼런스 보드</h1>
+    <p>국내·해외 스킨케어 브랜드의 아마존 스토어 배너 모음. 시즌·포맷·브랜드로 골라 보고, 배너를 누르면 크게 볼 수 있어요. 새 레퍼런스를 올리면 보드를 보고 있는 모두에게 바로 반영돼요.</p>
+    <div class="hact">
+      <button class="btn p" id="openUp">＋ 레퍼런스 추가</button>
+      <span class="live" id="live">연결 중…</span>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="cal" aria-label="아마존 연중 텐트폴 행사">
+    <i>1월</i><i>2월</i><i>3월</i><i>4월</i><i>5월</i><i>6월</i><i>7월</i><i>8월</i><i>9월</i><i>10월</i><i>11월</i><i>12월</i>
+    <s style="grid-column:3/5;background:#f06a9b" title="빅 스프링 세일">빅 스프링 세일</s>
+    <s style="grid-column:6/8">프라임데이</s>
+    <s style="grid-column:8/10;background:#f2a43a" title="여름·백투스쿨">여름·백투스쿨</s>
+    <s style="grid-column:10/11;background:#5b3fd6" title="프라임 빅딜데이">PBDD</s>
+    <s style="grid-column:11/13;background:#16181c" title="블프·홀리데이">블프·홀리데이</s>
+  </div>
+</header>
+
+<section class="wrap ins">
+  <h2>한눈에 보이는 패턴</h2>
+  <ol>
+    <li><b>연 4회 텐트폴에 집중</b>모은 배너의 절반 이상이 빅 스프링 세일·프라임데이·프라임 빅딜데이·블프 시즌용이에요. 기간(3.25–3.31, 6.23–6.26 등)을 배너에 크게 박는 게 공식처럼 쓰여요.</li>
+    <li><b>프라임 = 블루 + 배송 소품</b>아마존 블루 배경에 택배 상자·트럭·풍선·쿠폰 같은 소품, 큰 할인율 숫자를 3D 타이포로 올린 구성이 반복돼요.</li>
+    <li><b>스프링 = 핑크·하늘 + 꽃 합성</b>꽃밭·잔디·구름 위에 제품을 올린 3D 합성 배경이 많고, 조선미녀·메디큐브·Anua가 비슷한 문법을 써요.</li>
+    <li><b>홀리데이는 다크 + 티저</b>블랙 배경에 핑크·골드 포인트, “Coming soon” 예고 배너로 행사 전에 기대감을 쌓는 흐름(메디큐브·바이오던스)이 보여요.</li>
+    <li><b>해외 브랜드는 효능 메시지</b>Eucerin·FAB·Bubble·Neutrogena는 할인보다 효능·피부타입·임상 수치를 정사각 타일로 보여주는 상시형이 중심이에요.</li>
+    <li><b>헤더 스트립은 두 갈래</b>로고만 둔 미니멀형(조선미녀·Abib·goodal)과 프로모 카피를 넣은 형(Anua·메디큐브)으로 나뉘어요.</li>
+  </ol>
+</section>
+
+<nav class="bar" aria-label="필터">
+  <div class="wrap">
+    <div class="grp" id="fo"><span>구분</span></div>
+    <div class="grp" id="fe"><span>시즌</span></div>
+    <div class="grp" id="ff"><span>포맷</span></div>
+    <div class="grp"><label for="fb">브랜드</label><select id="fb"></select></div>
+    <span id="cnt"></span>
+  </div>
+</nav>
+
+<main class="wrap" id="main"><p style="padding:40px 0;color:var(--mute)">불러오는 중…</p></main>
+
+<dialog id="dlg"><img id="dimg" alt=""><div class="dv"><h4 id="dt"></h4><div class="row" id="dr"></div><div class="act" id="da"></div></div></dialog>
+
+<dialog id="up" aria-labelledby="upT">
+  <form class="uf" id="upForm" novalidate>
+    <h4 id="upT">레퍼런스 추가</h4>
+    <div>
+      <div class="drop" id="drop" tabindex="0" role="button">배너 이미지를 끌어다 놓거나 눌러서 선택 (여러 장 가능, 같은 정보로 올라가요)</div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <div class="prev" id="prev"></div>
+    </div>
+    <div class="two">
+      <label class="fl"><b>브랜드 *</b><input type="text" id="uB" list="brandList" required autocomplete="off" placeholder="예: Beauty of Joseon"></label>
+      <div class="fl"><b>구분 *</b><div class="seg" id="uO"></div></div>
+    </div>
+    <div class="fl"><b>시즌 *</b><div class="seg" id="uE"></div></div>
+    <div class="fl"><b>포맷 *</b><div class="seg" id="uF"></div><span id="fHint"></span></div>
+    <label class="fl"><b>카피·메모</b><input type="text" id="uC" placeholder="예: Big Spring Sale · 3.25–3.31"></label>
+    <div class="two">
+      <label class="fl"><b>아마존 스토어 링크</b><input type="url" id="uL" placeholder="https://www.amazon.com/stores/…"></label>
+      <label class="fl"><b>원본 출처 링크</b><input type="url" id="uP" placeholder="핀터레스트 등"></label>
+    </div>
+    <details class="tok" id="tokBox">
+      <summary>업로드 권한 (GitHub 토큰)</summary>
+      <p>올린 레퍼런스는 이 저장소(<code id="repoName"></code>)에 바로 커밋돼요. Fine-grained 토큰을 만들 때 이 저장소만 고르고 <b>Contents: Read and write</b> 권한을 주세요. 토큰은 이 브라우저에만 저장돼요.</p>
+      <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기 →</a></p>
+      <div style="display:flex;gap:8px"><input type="password" id="tok" autocomplete="off" placeholder="github_pat_…"><button type="button" class="btn" id="tokClear">지우기</button></div>
+    </details>
+    <div class="msg" id="upMsg" role="status"></div>
+    <div class="uact"><button type="button" class="btn" id="upCancel">닫기</button><button type="submit" class="btn p" id="upGo">업로드</button></div>
+  </form>
+</dialog>
+
+<datalist id="brandList"></datalist>
+<div class="toast" id="toast" role="status"></div>
+
+<footer class="wrap">
+  출처: 핀터레스트 보드 “amazon”(we asdq님, Promotion · amazon prime day 섹션)과 핀터레스트 검색 결과, 그리고 팀이 직접 추가한 레퍼런스. 핀터레스트 썸네일 캡처는 원본보다 해상도가 낮을 수 있어요. 날짜는 저장일로, 실제 배너 노출 시점과 다를 수 있어요.
+</footer>
+
+<script>
+{
+/* ---------- 저장소 설정 ---------- */
+const host=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'kyunpapa';
+const seg=location.pathname.split('/').filter(Boolean)[0];
+const REPO={owner:host,name:(location.hostname.endsWith('.github.io')&&seg&&!seg.includes('.'))?seg:'amazon-banner-board',branch:'main'};
+const API=`https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
+const RAW=sha=>`https://raw.githubusercontent.com/${REPO.owner}/${REPO.name}/${sha}/`;
+const DATA='data/refs.json';
+const POLL=45000;
+
+const EV={spring:['빅 스프링 세일','3월 말 아마존 빅 스프링 세일'],prime:['프라임데이','6~7월 프라임데이'],season:['여름·백투스쿨','여름·8월·백투스쿨 시즌 기획'],pbdd:['프라임 빅딜데이','10월 프라임 빅딜데이(PBDD), 남반구 스토어 시즌 포함'],holiday:['블프·홀리데이','11월 블랙프라이데이·홀리데이'],promo:['브랜드 프로모션','브랜드위크·BOGO·증정 등 자체 행사'],always:['상시·브랜딩','할인 없이 제품·효능·브랜드를 보여주는 상시 배너']};
+const FM={wide:'가로 히어로',strip:'헤더 스트립',square:'정사각 타일',tall:'세로·모바일',page:'스토어 전체'};
+const OR={K:'국내',G:'해외'};
+const st={o:'all',e:'all',f:'all',b:'all'};
+let D=[],SHA=null,brands=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const tokGet=()=>{try{return localStorage.getItem('abr-tok')||''}catch(e){return ''}};
+const tokSet=v=>{try{v?localStorage.setItem('abr-tok',v):localStorage.removeItem('abr-tok')}catch(e){}};
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600);}
+function imgUrl(d){ // 업로드한 이미지는 Pages 배포 전에도 보이도록 커밋 기준 raw 주소 사용
+  if(/^https?:/.test(d.src))return d.src;
+  if(d.src.startsWith('uploads/')&&SHA)return RAW(SHA)+d.src;
+  return d.src;
+}
+
+/* ---------- 필터 UI ---------- */
+function chips(id,key,opts){$(id).insertAdjacentHTML('beforeend',opts.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${st[key]===v}">${esc(l)}</button>`).join(''))}
+chips('fo','o',[['all','전체'],['K','국내'],['G','해외']]);
+chips('fe','e',[['all','전체'],...Object.entries(EV).map(([k,v])=>[k,v[0]])]);
+chips('ff','f',[['all','전체'],...Object.entries(FM)]);
+try{Object.assign(st,JSON.parse(localStorage.getItem('abr-f')||'{}'));}catch(e){}
+function sync(){document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',st[c.dataset.k]===c.dataset.v));$('fb').value=brands.includes(st.b)?st.b:'all';}
+function refreshMeta(){
+  brands=[...new Set(D.map(d=>d.b))].sort((a,b)=>a.localeCompare(b));
+  $('fb').innerHTML='<option value="all">전체 브랜드</option>'+brands.map(b=>`<option>${esc(b)}</option>`).join('');
+  $('brandList').innerHTML=brands.map(b=>`<option value="${esc(b)}">`).join('');
+  const tp=D.length?Math.round(D.filter(d=>['spring','prime','pbdd','holiday'].includes(d.e)).length/D.length*100):0;
+  $('stats').innerHTML=[[D.length,'배너'],[brands.length,'브랜드'],[tp+'%','텐트폴 시즌용']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+}
+const isNew=d=>d.t&&Date.now()-d.t<7*864e5;
+function render(){
+  const L=D.filter(d=>(st.o==='all'||d.o===st.o)&&(st.e==='all'||d.e===st.e)&&(st.f==='all'||d.f===st.f)&&(st.b==='all'||d.b===st.b));
+  $('cnt').textContent=`${L.length}개 배너`;
+  const card=d=>`<button class="card" data-id="${esc(d.id)}">${isNew(d)?'<span class="new">NEW</span>':''}<img src="${esc(imgUrl(d))}" width="${d.w}" height="${d.h}" alt="${esc(d.b+' — '+(d.c||''))}" loading="lazy"><div class="m"><b>${esc(d.b)}</b><span>${esc(d.c)}</span><em>${OR[d.o]||'미상'}</em></div></button>`;
+  let html='';
+  for(const [k,[t,sub]] of Object.entries(EV)){
+    const g=L.filter(d=>d.e===k).sort((a,b)=>(b.t||0)-(a.t||0)); if(!g.length)continue;
+    const main=g.filter(d=>d.f!=='strip'),strips=g.filter(d=>d.f==='strip');
+    html+=`<section class="sec"><h3>${t}<small>${g.length}개</small></h3><p class="sub">${sub}</p>`+(main.length?`<div class="grid">${main.map(card).join('')}</div>`:'')+(strips.length?`<div class="grid strips">${strips.map(card).join('')}</div>`:'')+`</section>`;
+  }
+  $('main').innerHTML=html||'<p style="padding:40px 0;color:var(--mute)">조건에 맞는 배너가 없어요. 필터를 바꿔 보세요.</p>';
+  try{localStorage.setItem('abr-f',JSON.stringify(st))}catch(e){}
+}
+function apply(list,sha){
+  const before=new Set(D.map(d=>d.id)),first=!D.length;
+  D=list;SHA=sha||SHA;refreshMeta();sync();render();
+  if(!first){const added=D.filter(d=>!before.has(d.id)).length;if(added)toast(`새 레퍼런스 ${added}개가 추가됐어요`);}
+}
+
+/* ---------- GitHub 연동 ---------- */
+async function gh(path,opt={}){
+  const tok=tokGet();
+  const r=await fetch(API+path,{...opt,cache:'no-store',headers:{'Accept':'application/vnd.github+json',...(tok?{'Authorization':'Bearer '+tok}:{}),...(opt.headers||{})}});
+  if(!r.ok){const e=new Error((await r.json().catch(()=>({}))).message||r.statusText);e.status=r.status;throw e;}
+  return r.status===204?null:r.json();
+}
+const b64=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+
+let polling=false;
+// 최신 커밋 sha만 가볍게 확인
+gh.sha=async()=>{const tok=tokGet();const r=await fetch(`${API}/commits/${REPO.branch}`,{cache:'no-store',headers:{'Accept':'application/vnd.github.sha',...(tok?{'Authorization':'Bearer '+tok}:{})}});if(!r.ok){const e=new Error(r.statusText);e.status=r.status;throw e;}return (await r.text()).trim();};
+async function poll2(){
+  if(polling)return;polling=true;
+  try{
+    const sha=await gh.sha();
+    if(sha!==SHA){const r=await fetch(RAW(sha)+DATA,{cache:'no-store'});if(!r.ok)throw new Error('data');apply(await r.json(),sha);}
+    $('live').textContent='실시간 연결됨';$('live').classList.add('on');
+  }catch(e){
+    if(!D.length){const r=await fetch(DATA+'?t='+Date.now()).catch(()=>null);if(r&&r.ok)apply(await r.json());}
+    $('live').textContent=e.status===403||e.status===429?'잠시 후 다시 동기화돼요':'오프라인 보기';$('live').classList.remove('on');
+  }finally{polling=false;}
+}
+poll2();
+setInterval(()=>{if(!document.hidden)poll2()},POLL);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll2()});
+
+// refs.json 수정: 최신본을 받아 변경 후 커밋, 충돌하면 재시도
+async function editRefs(fn,msg){
+  for(let i=0;i<4;i++){
+    const f=await gh(`/contents/${DATA}?ref=${REPO.branch}`);
+    const list=fn(JSON.parse(unb64(f.content)));
+    try{
+      const r=await gh(`/contents/${DATA}`,{method:'PUT',body:JSON.stringify({message:msg,content:b64(JSON.stringify(list,null,0).replace(/\},\{/g,'},\n{')),sha:f.sha,branch:REPO.branch})});
+      return {list,sha:r.commit.sha};
+    }catch(e){if(e.status!==409&&e.status!==422)throw e;await new Promise(r=>setTimeout(r,600+Math.random()*900));}
+  }
+  throw new Error('다른 사람의 업로드와 겹쳤어요. 다시 시도해 주세요.');
+}
+
+/* ---------- 상세 보기 ---------- */
+function open(id){
+  const d=D.find(x=>x.id===id);if(!d)return;
+  $('dimg').src=imgUrl(d);$('dimg').alt=d.b+' — '+(d.c||'');
+  $('dt').textContent=d.c||d.b;
+  $('dr').innerHTML=[d.b,OR[d.o]||'구분 미상',EV[d.e]?.[0],FM[d.f],d.d?('저장 '+d.d):'',d.by?('추가: '+d.by):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  const canDel=d.src.startsWith('uploads/')&&tokGet();
+  $('da').innerHTML=(d.l?`<a class="btn p" href="${esc(d.l)}" target="_blank" rel="noopener">아마존 스토어 열기</a>`:'')+(d.p?`<a class="btn" href="${esc(d.p)}" target="_blank" rel="noopener">원본 출처</a>`:'')+(canDel?`<button class="btn del" id="ddel">삭제</button>`:'')+`<button class="btn" id="dx">닫기</button>`;
+  $('dx').onclick=()=>$('dlg').close();
+  if(canDel)$('ddel').onclick=async e=>{
+    const b=e.currentTarget;
+    if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 삭제';return;}
+    b.disabled=true;b.textContent='삭제 중…';
+    try{
+      const {list,sha}=await editRefs(l=>l.filter(x=>x.id!==d.id),`Remove reference: ${d.b}`);
+      try{const f=await gh(`/contents/${d.src}?ref=${REPO.branch}`);await gh(`/contents/${d.src}`,{method:'DELETE',body:JSON.stringify({message:`Remove image ${d.src}`,sha:f.sha,branch:REPO.branch})});}catch(_){}
+      apply(list,sha);$('dlg').close();toast('삭제했어요');
+    }catch(err){b.disabled=false;b.textContent='삭제 실패 — 다시 시도';}
+  };
+  $('dlg').showModal();
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(c){st[c.dataset.k]=c.dataset.v;sync();render();return;}
+  const k=e.target.closest('.card'); if(k){open(k.dataset.id);return;}
+  if(e.target.id==='dlg')$('dlg').close();
+});
+$('fb').addEventListener('change',e=>{st.b=e.target.value;render();});
+
+/* ---------- 업로드 ---------- */
+const segs=(id,name,opts,def)=>$(id).innerHTML=opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}" ${v===def?'checked':''}><span>${esc(l)}</span></label>`).join('');
+segs('uO','uo',[['K','국내'],['G','해외']],'K');
+segs('uE','ue',Object.entries(EV).map(([k,v])=>[k,v[0]]),'always');
+segs('uF','uf',Object.entries(FM),'wide');
+$('repoName').textContent=`${REPO.owner}/${REPO.name}`;
+let files=[];let fmtTouched=false;
+$('uF').addEventListener('change',()=>fmtTouched=true);
+const guessFmt=(w,h)=>{const r=w/h;return r>=3.2?'strip':r>=1.25?'wide':r>=0.8?'square':r>=0.45?'tall':'page';};
+async function prep(file){ // 긴 변 1600px 이하 JPEG로 정리
+  const bmp=await createImageBitmap(file);
+  const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const w=Math.round(bmp.width*k),h=Math.round(bmp.height*k);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(bmp,0,0,w,h);
+  const url=cv.toDataURL('image/jpeg',0.88);
+  return {name:file.name,w,h,url,data:url.split(',')[1]};
+}
+async function addFiles(list){
+  const imgs=[...list].filter(f=>f.type.startsWith('image/'));
+  if(!imgs.length)return;
+  $('upMsg').className='msg';$('upMsg').textContent='이미지 준비 중…';
+  for(const f of imgs){try{files.push(await prep(f))}catch(e){}}
+  $('prev').innerHTML=files.map(f=>`<figure><img src="${f.url}" alt=""><figcaption>${f.w}×${f.h}</figcaption></figure>`).join('');
+  if(files.length&&!fmtTouched){const g=guessFmt(files[0].w,files[0].h);document.querySelector(`input[name=uf][value=${g}]`).checked=true;$('fHint').textContent=`이미지 비율로 “${FM[g]}”을(를) 골랐어요. 다르면 바꿔 주세요.`;}
+  $('upMsg').textContent=`${files.length}장 선택됨`;
+}
+$('drop').onclick=()=>$('file').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}};
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value='';};
+['dragover','dragenter'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
+['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('over')}));
+$('drop').addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+document.addEventListener('paste',e=>{if($('up').open&&e.clipboardData?.files?.length)addFiles(e.clipboardData.files);});
+
+function resetUp(){files=[];fmtTouched=false;$('prev').innerHTML='';$('fHint').textContent='';$('upMsg').textContent='';$('upMsg').className='msg';$('upForm').reset();$('tok').value=tokGet();}
+$('openUp').onclick=()=>{resetUp();if(st.b!=='all')$('uB').value=st.b;$('tokBox').open=!tokGet();$('up').showModal();};
+$('upCancel').onclick=()=>$('up').close();
+$('tok').addEventListener('change',e=>tokSet(e.target.value.trim()));
+$('tokClear').onclick=()=>{tokSet('');$('tok').value='';};
+
+$('upForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const m=$('upMsg');m.className='msg err';
+  const tok=$('tok').value.trim();if(tok)tokSet(tok);
+  const brand=$('uB').value.trim();
+  if(!files.length)return m.textContent='이미지를 골라 주세요.';
+  if(!brand){$('uB').focus();return m.textContent='브랜드를 입력해 주세요.';}
+  if(!tokGet()){$('tokBox').open=true;$('tok').focus();return m.textContent='업로드하려면 GitHub 토큰이 필요해요.';}
+  const v=n=>document.querySelector(`input[name=${n}]:checked`).value;
+  const meta={b:brand,o:v('uo'),e:v('ue'),f:v('uf'),c:$('uC').value.trim(),l:$('uL').value.trim(),p:$('uP').value.trim()};
+  $('upGo').disabled=true;m.className='msg';
+  try{
+    let me='';try{const r=await fetch('https://api.github.com/user',{headers:{'Authorization':'Bearer '+tokGet()}});if(r.ok)me=(await r.json()).login}catch(_){}
+    const now=new Date(),day=now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    const entries=[];
+    for(let i=0;i<files.length;i++){
+      const f=files[i],id='u'+now.getTime().toString(36)+i+Math.random().toString(36).slice(2,6);
+      const path=`uploads/${id}.jpg`;
+      m.textContent=`이미지 올리는 중… (${i+1}/${files.length})`;
+      await gh(`/contents/${path}`,{method:'PUT',body:JSON.stringify({message:`Add banner image: ${brand}`,content:f.data,branch:REPO.branch})});
+      entries.push({id,...meta,w:f.w,h:f.h,d:day,src:path,t:now.getTime()+i,...(me?{by:me}:{})});
+    }
+    m.textContent='보드에 반영하는 중…';
+    const {list,sha}=await editRefs(l=>[...l,...entries],`Add ${entries.length} reference(s): ${brand}`);
+    apply(list,sha);
+    st.b='all';st.e='all';st.f='all';st.o='all';sync();render();
+    $('up').close();toast(`${entries.length}개 레퍼런스를 올렸어요`);
+    setTimeout(()=>document.querySelector(`.card[data-id="${entries[0].id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),100);
+  }catch(err){
+    m.className='msg err';
+    m.textContent=err.status===401?'토큰이 올바르지 않아요. 다시 확인해 주세요.':err.status===403||err.status===404?'이 토큰에는 저장소 쓰기 권한이 없어요 (Contents: Read and write 필요).':'업로드 실패: '+err.message;
+  }finally{$('upGo').disabled=false;}
+});
+}
+</script>
+</body>
+</html>
