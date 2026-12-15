@@ -284,10 +284,10 @@ a { color: inherit; }
   <section class="login-wrap" id="loginView" hidden>
     <form class="login" id="loginForm">
       <h2>관리자 로그인</h2>
-      <p>승인 대기 중인 배너를 검토하려면 로그인하세요.</p>
-      <input class="input" id="email" type="email" placeholder="이메일" autocomplete="username" required />
-      <input class="input" id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required />
-      <button class="btn primary" style="justify-content:center;height:48px" type="submit">로그인</button>
+      <p>관리자 이메일을 입력하면 로그인 링크를 보내드려요.</p>
+      <input class="input" id="email" type="email" placeholder="관리자 이메일" autocomplete="username" required />
+      <button class="btn primary" id="loginBtn" style="justify-content:center;height:48px" type="submit">로그인 링크 받기</button>
+      <p id="loginOk" style="color:var(--ok)"></p>
       <p id="loginMsg" style="color:var(--danger)"></p>
     </form>
   </section>
@@ -498,24 +498,47 @@ window.ARCHIVE_CONFIG = {
       rows = A.demoData();
       return showAdmin();
     }
-    const ok = await A.checkAdmin();
-    if (ok) return showAdmin();
+    // 이메일 링크로 돌아온 경우 주소에 담긴 로그인 정보를 처리할 시간을 줌
+    await A.sb.auth.getSession();
+    const linkError = new URLSearchParams(location.hash.slice(1)).get('error_description');
+    if (await A.checkAdmin()) { cleanUrl(); return showAdmin(); }
     const { data: { session } } = await A.sb.auth.getSession();
     if (session) { await A.sb.auth.signOut(); $('loginMsg').textContent = '관리자로 등록되지 않은 계정이에요.'; }
+    else if (linkError) $('loginMsg').textContent = '로그인 링크가 만료됐거나 이미 사용됐어요. 새 링크를 받아 주세요.';
+    cleanUrl();
     $('loginView').hidden = false;
+
+    // 다른 탭에서 링크를 열어 로그인해도 이 화면이 바로 바뀌도록
+    A.sb.auth.onAuthStateChange(async (ev) => {
+      if (ev === 'SIGNED_IN' && $('adminView').hidden && (await A.checkAdmin())) {
+        $('loginView').hidden = true; showAdmin();
+      }
+    });
+  }
+
+  function cleanUrl() {
+    if (location.hash || location.search.includes('code=')) history.replaceState(null, '', location.pathname);
   }
 
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    $('loginMsg').textContent = '';
-    const { error } = await A.sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
-    if (error) { $('loginMsg').textContent = '이메일 또는 비밀번호를 확인해 주세요.'; return; }
-    if (!(await A.checkAdmin())) {
-      await A.sb.auth.signOut();
-      $('loginMsg').textContent = '관리자로 등록되지 않은 계정이에요.'; return;
+    $('loginMsg').textContent = ''; $('loginOk').textContent = '';
+    const email = $('email').value.trim();
+    $('loginBtn').disabled = true;
+    const { error } = await A.sb.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname },
+    });
+    $('loginBtn').disabled = false;
+    if (error) {
+      $('loginMsg').textContent = /signups not allowed|not found|Signups/i.test(error.message)
+        ? '관리자로 등록되지 않은 이메일이에요.'
+        : /rate|seconds/i.test(error.message)
+          ? '잠시 후 다시 시도해 주세요. (링크는 1분에 한 번 보낼 수 있어요)'
+          : '링크를 보내지 못했어요: ' + error.message;
+      return;
     }
-    $('loginView').hidden = true;
-    showAdmin();
+    $('loginOk').textContent = `${email} 로 로그인 링크를 보냈어요. 메일의 링크를 누르면 이 페이지로 돌아와 바로 로그인돼요.`;
   });
   $('logoutBtn').addEventListener('click', async () => { if (A.sb) await A.sb.auth.signOut(); location.reload(); });
 
