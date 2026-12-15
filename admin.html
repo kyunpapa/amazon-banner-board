@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>관리자 · 아마존 브랜드샵 디자인 아카이브</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+[hidden] { display: none !important; }
+:root {
+  --bg: #ffffff;
+  --ink: #111111;
+  --ink-2: #5f5f5f;
+  --ink-3: #8e8e8e;
+  --line: #e9e9e9;
+  --chip: #efefef;
+  --chip-hover: #e2e2e2;
+  --accent: #111111;
+  --danger: #d1242f;
+  --ok: #1a7f37;
+  --radius: 16px;
+  --header-h: 72px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+
+/* ---------- Header ---------- */
+.header {
+  position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.96);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; gap: 16px;
+  height: var(--header-h); padding: 0 24px;
+}
+.brandmark { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+.brandmark .logo {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff;
+  display: grid; place-items: center; font-weight: 800; font-size: 15px; letter-spacing: -.02em;
+}
+.brandmark h1 { font-size: 18px; margin: 0; font-weight: 750; letter-spacing: -.02em; white-space: nowrap; }
+.search {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+  background: var(--chip); border-radius: 999px; height: 48px; padding: 0 18px;
+}
+.search:focus-within { box-shadow: 0 0 0 3px rgba(0,0,0,.12); background: #fff; }
+.search input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 15px; }
+.search svg { flex-shrink: 0; color: var(--ink-2); }
+.btn {
+  height: 44px; padding: 0 18px; border-radius: 999px; border: 0;
+  background: var(--chip); font-weight: 650; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+}
+.btn:hover { background: var(--chip-hover); }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { background: #333; }
+.btn.ghost { background: transparent; }
+.btn.ghost:hover { background: var(--chip); }
+.btn.danger { background: #fdecee; color: var(--danger); }
+.btn.ok { background: #e6f4ea; color: var(--ok); }
+.btn.sm { height: 34px; padding: 0 14px; font-size: 13px; }
+.ic-only { display: none; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Filters ---------- */
+.filters { padding: 4px 24px 8px; position: sticky; top: var(--header-h); z-index: 20; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); }
+.tabs { display: flex; gap: 8px; justify-content: center; margin: 6px 0 12px; }
+.tab {
+  border: 0; background: transparent; height: 40px; padding: 0 18px; border-radius: 999px;
+  font-weight: 700; font-size: 15px; color: var(--ink);
+}
+.tab:hover { background: var(--chip); }
+.tab.active { background: var(--ink); color: #fff; }
+.tab .count { font-weight: 500; opacity: .6; margin-left: 4px; font-size: 13px; }
+.filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.filter-row .label { font-size: 13px; font-weight: 700; color: var(--ink-2); width: 44px; flex-shrink: 0; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; flex: 1; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  border: 0; background: var(--chip); height: 34px; padding: 0 14px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+}
+.chip:hover { background: var(--chip-hover); }
+.chip.active { background: var(--ink); color: #fff; }
+.chip .n { opacity: .55; font-weight: 500; margin-left: 3px; }
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 2px; }
+.select {
+  height: 34px; border-radius: 999px; border: 0; background: var(--chip);
+  padding: 0 32px 0 14px; font-size: 13.5px; font-weight: 600; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.result-count { margin-left: auto; font-size: 13px; color: var(--ink-2); }
+.linkbtn { border: 0; background: none; font-size: 13px; color: var(--ink-2); text-decoration: underline; padding: 0; }
+
+/* ---------- Masonry (Pinterest) ---------- */
+.board { padding: 12px 24px 80px; }
+.masonry { column-width: 252px; column-gap: 16px; }
+.pin {
+  break-inside: avoid; margin: 0 0 18px; display: block; cursor: zoom-in;
+  -webkit-column-break-inside: avoid;
+}
+.pin .thumb {
+  position: relative; border-radius: var(--radius); overflow: hidden; background: #f3f3f3;
+}
+.pin .thumb img { display: block; width: 100%; height: auto; transition: filter .2s; }
+.pin .overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,.38); opacity: 0; transition: opacity .15s;
+  display: flex; flex-direction: column; justify-content: space-between; padding: 10px;
+}
+.pin:hover .overlay, .pin:focus-visible .overlay { opacity: 1; }
+.pin .overlay .top { display: flex; justify-content: flex-end; gap: 6px; }
+.pin .overlay .bottom { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill {
+  background: rgba(255,255,255,.94); color: var(--ink); border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; padding: 4px 9px; white-space: nowrap;
+}
+.pill.dark { background: rgba(0,0,0,.6); color: #fff; }
+.pin .meta { padding: 8px 4px 0; }
+.pin .meta .b { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.pin .meta .s { font-size: 12.5px; color: var(--ink-2); margin-top: 1px; }
+.flag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--chip); color: var(--ink-2); }
+.flag.global { background: #e8f0fe; color: #1a56c4; }
+.flag.domestic { background: #fdeef0; color: #b3263e; }
+
+.empty { text-align: center; padding: 80px 20px; color: var(--ink-2); }
+.empty strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 6px; }
+.demo-banner {
+  margin: 0 24px 8px; padding: 10px 14px; border-radius: 12px; background: #fff7e0;
+  font-size: 13px; color: #6b5200;
+}
+.skeleton { break-inside: avoid; margin-bottom: 18px; border-radius: var(--radius); background: linear-gradient(90deg,#f1f1f1,#f7f7f7,#f1f1f1); background-size: 200% 100%; animation: sh 1.2s infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
+
+/* ---------- Modal ---------- */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 100;
+  display: none; align-items: center; justify-content: center; padding: 24px;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: #fff; border-radius: 28px; width: min(760px, 100%); max-height: calc(100vh - 48px);
+  overflow: auto; padding: 28px; position: relative;
+}
+.modal h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.02em; }
+.modal .sub { margin: 0 0 18px; color: var(--ink-2); font-size: 14px; }
+.close-x {
+  position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%;
+  border: 0; background: transparent; font-size: 22px;
+}
+.close-x:hover { background: var(--chip); }
+
+.drop {
+  border: 2px dashed #d0d0d0; border-radius: 18px; padding: 28px; text-align: center;
+  background: #fafafa; cursor: pointer; transition: .15s;
+}
+.drop.over { border-color: var(--ink); background: #f2f2f2; }
+.drop strong { display: block; font-size: 15px; }
+.drop span { font-size: 13px; color: var(--ink-2); }
+.previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 12px; }
+.previews .pv { position: relative; border-radius: 12px; overflow: hidden; background: #f3f3f3; aspect-ratio: 4/3; }
+.previews .pv img { width: 100%; height: 100%; object-fit: contain; }
+.previews .pv .rm {
+  position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%;
+  border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 1;
+}
+.previews .pv .dim { position: absolute; left: 6px; bottom: 6px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-top: 18px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 13px; font-weight: 700; }
+.field label .req { color: var(--danger); }
+.field .hint { font-size: 12px; color: var(--ink-3); }
+.input, .textarea {
+  border: 2px solid var(--line); border-radius: 14px; height: 46px; padding: 0 14px; outline: 0; background: #fff;
+}
+.textarea { height: 80px; padding: 10px 14px; resize: vertical; }
+.input:focus, .textarea:focus { border-color: #9a9a9a; }
+.seg { display: flex; gap: 8px; }
+.seg label {
+  flex: 1; height: 46px; border-radius: 14px; border: 2px solid var(--line);
+  display: grid; place-items: center; font-weight: 700; cursor: pointer;
+}
+.seg input { display: none; }
+.seg input:checked + label { border-color: var(--ink); background: var(--ink); color: #fff; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick button { border: 0; background: var(--chip); border-radius: 999px; font-size: 12px; padding: 5px 10px; font-weight: 600; }
+.quick button:hover { background: var(--chip-hover); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; align-items: center; }
+.modal-actions .status { margin-right: auto; font-size: 13px; color: var(--ink-2); }
+.progress { height: 6px; border-radius: 99px; background: var(--chip); overflow: hidden; margin-top: 14px; display: none; }
+.progress.show { display: block; }
+.progress div { height: 100%; width: 0; background: var(--ink); transition: width .2s; }
+.done { text-align: center; padding: 30px 10px 10px; }
+.done .ic { font-size: 44px; }
+.done h3 { margin: 10px 0 6px; font-size: 20px; }
+.done p { color: var(--ink-2); margin: 0 0 20px; }
+
+/* ---------- Lightbox ---------- */
+.lightbox .modal { width: min(1200px, 100%); padding: 20px; display: grid; grid-template-columns: 1fr 300px; gap: 24px; }
+.lightbox .stage { background: #f5f5f5; border-radius: 18px; display: grid; place-items: center; min-height: 240px; padding: 16px; }
+.lightbox .stage img { max-width: 100%; max-height: calc(100vh - 120px); border-radius: 8px; display: block; }
+.lightbox .side { padding: 28px 8px 8px 0; display: flex; flex-direction: column; gap: 14px; }
+.lightbox .side h3 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+.kv { display: grid; grid-template-columns: 56px 1fr; gap: 8px 10px; font-size: 14px; }
+.kv dt { color: var(--ink-3); font-weight: 600; }
+.kv dd { margin: 0; word-break: break-all; }
+.navbtn {
+  position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%;
+  border: 0; background: #fff; font-size: 22px; box-shadow: 0 2px 12px rgba(0,0,0,.2); z-index: 101;
+}
+.navbtn.prev { left: 16px; } .navbtn.next { right: 16px; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0;
+  background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 600;
+  z-index: 200; transition: .2s; pointer-events: none; font-size: 14px;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.error { background: var(--danger); }
+
+/* ---------- Admin ---------- */
+.login-wrap { min-height: calc(100vh - var(--header-h)); display: grid; place-items: center; padding: 24px; }
+.login { width: min(400px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.login h2 { margin: 0 0 6px; font-size: 26px; text-align: center; }
+.login p { text-align: center; color: var(--ink-2); margin: 0 0 10px; font-size: 14px; }
+.admin-bar { display: flex; align-items: center; gap: 10px; padding: 8px 24px 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.admin-list { padding: 16px 24px 80px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+.acard { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
+.acard.selected { outline: 3px solid var(--ink); }
+.acard .athumb { background: #f3f3f3; display: grid; place-items: center; height: 180px; position: relative; cursor: zoom-in; }
+.acard .athumb img { max-width: 100%; max-height: 180px; object-fit: contain; }
+.acard .athumb .sel { position: absolute; top: 10px; left: 10px; width: 22px; height: 22px; accent-color: #111; cursor: pointer; }
+.acard .athumb .dim { position: absolute; right: 10px; bottom: 10px; }
+.acard .abody { padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acard .abody .full { grid-column: 1 / -1; }
+.acard .abody label { font-size: 11.5px; font-weight: 700; color: var(--ink-2); display: block; margin-bottom: 3px; }
+.acard .abody .input { height: 38px; border-radius: 10px; font-size: 13.5px; width: 100%; }
+.acard .abody select.input { padding: 0 10px; }
+.acard .ainfo { font-size: 12px; color: var(--ink-3); padding: 0 14px; }
+.acard .aact { display: flex; gap: 6px; padding: 12px 14px 14px; flex-wrap: wrap; }
+.acard .aact .spacer { flex: 1; }
+
+@media (max-width: 860px) {
+  .brandmark h1 { display: none; }
+  .header { padding: 0 12px; gap: 10px; }
+  .btn .txt { display: none; }
+  .ic-only { display: inline; }
+  .filters, .board { padding-left: 12px; padding-right: 12px; }
+  .masonry { column-width: 160px; column-gap: 10px; }
+  .pin { margin-bottom: 12px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .lightbox .modal { grid-template-columns: 1fr; }
+  .lightbox .side { padding: 0; }
+  .navbtn { display: none; }
+  .modal { padding: 22px 18px; border-radius: 22px; }
+  .admin-list { grid-template-columns: 1fr; padding: 12px; }
+}
+
+</style>
+</head>
+<body>
+  <header class="header">
+    <a class="brandmark" href="./">
+      <div class="logo">a</div>
+      <h1>아마존 브랜드샵 디자인 아카이브 · 관리자</h1>
+    </a>
+    <div style="flex:1"></div>
+    <a class="btn ghost" href="./">← <span class="txt">아카이브로</span></a>
+    <button class="btn" id="logoutBtn" hidden>로그아웃</button>
+  </header>
+
+  <div id="demoNotice"></div>
+
+  <!-- 로그인 -->
+  <section class="login-wrap" id="loginView" hidden>
+    <form class="login" id="loginForm">
+      <h2>관리자 로그인</h2>
+      <p>승인 대기 중인 배너를 검토하려면 로그인하세요.</p>
+      <input class="input" id="email" type="email" placeholder="이메일" autocomplete="username" required />
+      <input class="input" id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required />
+      <button class="btn primary" style="justify-content:center;height:48px" type="submit">로그인</button>
+      <p id="loginMsg" style="color:var(--danger)"></p>
+    </form>
+  </section>
+
+  <!-- 관리 -->
+  <section id="adminView" hidden>
+    <div class="tabs" id="statusTabs" style="padding-top:6px"></div>
+    <div class="admin-bar">
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600">
+        <input type="checkbox" id="selAll" style="width:18px;height:18px;accent-color:#111" /> 전체 선택
+      </label>
+      <span id="selCount" style="font-size:13px;color:var(--ink-2)"></span>
+      <button class="btn sm ok" id="bulkApprove" disabled>선택 승인</button>
+      <button class="btn sm" id="bulkReject" disabled>선택 반려</button>
+      <button class="btn sm danger" id="bulkDelete" disabled>선택 삭제</button>
+      <div style="flex:1"></div>
+      <select class="select" id="aRegion"><option value="">국내+해외</option><option value="domestic">국내</option><option value="global">해외</option></select>
+      <input class="input" id="aQ" placeholder="브랜드·시즌·포맷 검색" style="height:34px;border-radius:999px;font-size:13px" />
+    </div>
+    <div class="admin-list" id="list"></div>
+  </section>
+
+  <!-- 원본 보기 -->
+  <div class="modal-bg lightbox" id="lightbox" aria-hidden="true">
+    <div class="modal" style="grid-template-columns:1fr">
+      <button class="close-x" data-close>&times;</button>
+      <div class="stage"><img id="lbImg" alt="" /></div>
+    </div>
+  </div>
+
+  <datalist id="brandList"></datalist>
+  <datalist id="seasonList"></datalist>
+  <datalist id="formatList"></datalist>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+// =====================================================================
+// Supabase 연결 정보
+// Supabase 대시보드 > Project Settings > API 에서 복사해 붙여넣으세요.
+// anon(public) 키는 브라우저에 공개돼도 괜찮은 키입니다. (보안은 RLS 정책이 담당)
+// service_role 키는 절대 여기에 넣지 마세요.
+// 값을 바꾸기 전까지는 샘플 데이터로 보이는 '미리보기 모드'로 동작합니다.
+// =====================================================================
+window.ARCHIVE_CONFIG = {
+  SUPABASE_URL: 'https://YOUR-PROJECT-ID.supabase.co',
+  SUPABASE_ANON_KEY: 'YOUR-ANON-KEY',
+  BUCKET: 'banners',
+  MAX_FILE_MB: 10,
+  MAX_FILES_PER_UPLOAD: 20,
+};
+
+</script>
+  <script>
+// 공통 유틸 — index.html / admin.html 공용
+(function () {
+  const C = window.ARCHIVE_CONFIG || {};
+  const DEMO =
+    !C.SUPABASE_URL || !C.SUPABASE_ANON_KEY ||
+    C.SUPABASE_URL.includes('YOUR-') || C.SUPABASE_ANON_KEY.includes('YOUR-');
+
+  const sb = !DEMO && window.supabase
+    ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY)
+    : null;
+
+  const REGION = { domestic: '국내', global: '해외' };
+
+  // 업로드 시 자동완성 기본값 (DB에 쌓인 값이 함께 제안됩니다)
+  const DEFAULT_SEASONS = [
+    '연중 상시', '뉴이어', '발렌타인', '봄', '여름', '프라임데이',
+    '가을', '블랙프라이데이·사이버먼데이', '홀리데이', '신제품 런칭',
+  ];
+  const DEFAULT_FORMATS = [
+    '가로 히어로', '헤더 스트립', '정사각 타일', '세로 타일', '모바일 히어로', '제품 그리드',
+  ];
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+  const norm = (s) => String(s ?? '').trim().replace(/\s+/g, ' ');
+  const safeUrl = (u) => {
+    try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; }
+    catch { return ''; }
+  };
+  const fmtDate = (iso) => {
+    const d = new Date(iso);
+    return isNaN(d) ? '' : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  function imageUrl(row) {
+    if (row._demoSrc) return row._demoSrc;
+    return sb.storage.from(C.BUCKET).getPublicUrl(row.image_path).data.publicUrl;
+  }
+
+  // 1000건씩 끊어 전부 불러오기
+  async function fetchAll(build) {
+    let all = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await build().range(from, from + 999);
+      if (error) throw error;
+      all = all.concat(data || []);
+      if (!data || data.length < 1000) break;
+    }
+    return all;
+  }
+
+  async function checkAdmin() {
+    if (!sb) return false;
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return false;
+    const { data, error } = await sb.rpc('is_admin');
+    return !error && data === true;
+  }
+
+  function readDims(file) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { resolve({ width: img.naturalWidth, height: img.naturalHeight }); URL.revokeObjectURL(url); };
+      img.onerror = () => { resolve({ width: null, height: null }); URL.revokeObjectURL(url); };
+      img.src = url;
+    });
+  }
+
+  // 비율로 포맷 추정 (입력칸이 비어 있을 때만 제안)
+  function guessFormat(w, h) {
+    if (!w || !h) return '';
+    const r = w / h;
+    if (r >= 6) return '헤더 스트립';
+    if (r >= 1.6) return '가로 히어로';
+    if (r >= 0.9) return '정사각 타일';
+    return '세로 타일';
+  }
+
+  let toastTimer;
+  function toast(msg, type = '') {
+    let el = document.getElementById('toast');
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+    el.className = 'toast show ' + type;
+    el.textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  // ----- 미리보기(데모) 데이터: config.js 설정 전 화면 확인용 -----
+  function demoSvg(w, h, bg1, bg2, label, sub) {
+    const fs = Math.round(Math.min(h * 0.22, w * 0.07));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg1}"/><stop offset="1" stop-color="${bg2}"/></linearGradient></defs>
+      <rect width="100%" height="100%" fill="url(#g)"/>
+      <circle cx="${w * 0.78}" cy="${h * 0.5}" r="${Math.min(w, h) * 0.32}" fill="#ffffff" fill-opacity=".35"/>
+      <text x="${w * 0.07}" y="${h * 0.5}" font-family="Arial, sans-serif" font-weight="700" font-size="${fs}" fill="#1b1b1b">${label}</text>
+      <text x="${w * 0.07}" y="${h * 0.5 + fs * 1.1}" font-family="Arial, sans-serif" font-size="${Math.round(fs * 0.45)}" fill="#1b1b1b" fill-opacity=".7">${sub}</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function demoData() {
+    const rows = [
+      ['Sample Glow', 'domestic', '홀리데이', '가로 히어로', 1500, 300, '#f6d6d9', '#f3e8dc'],
+      ['Sample Derm', 'global', '블랙프라이데이·사이버먼데이', '헤더 스트립', 1500, 160, '#1d1d1f', '#5a5a5f'],
+      ['Sample Leaf', 'domestic', '연중 상시', '정사각 타일', 600, 600, '#dfe9d8', '#f4f1e6'],
+      ['Sample Ocean', 'global', '여름', '가로 히어로', 1500, 300, '#cfe6f3', '#eaf4f8'],
+      ['Sample Glow', 'domestic', '뉴이어', '세로 타일', 600, 750, '#f2b3ba', '#f5f0e6'],
+      ['Sample Rice', 'domestic', '프라임데이', '가로 히어로', 1500, 300, '#fff1c9', '#f7e4d2'],
+      ['Sample Derm', 'global', '홀리데이', '정사각 타일', 600, 600, '#7b1f2c', '#c79a5b'],
+      ['Sample Ocean', 'global', '프라임데이', '헤더 스트립', 1500, 160, '#a7d3ee', '#e3f1fa'],
+      ['Sample Leaf', 'domestic', '봄', '모바일 히어로', 600, 900, '#e5efd9', '#fbe5ea'],
+      ['Sample Rice', 'domestic', '홀리데이', '헤더 스트립', 1500, 160, '#f5f0e6', '#f2b3ba'],
+      ['Sample Bloom', 'global', '발렌타인', '가로 히어로', 1500, 300, '#ffd1dc', '#ffeef2'],
+      ['Sample Bloom', 'global', '연중 상시', '세로 타일', 600, 800, '#efe3f7', '#fff4ea'],
+      ['Sample Glow', 'domestic', '신제품 런칭', '정사각 타일', 600, 600, '#f9e2c8', '#f5f0e6'],
+      ['Sample Derm', 'global', '가을', '가로 히어로', 1500, 300, '#d8c3a5', '#efe6da'],
+    ];
+    const now = Date.now();
+    return rows.map((r, i) => ({
+      id: 'demo-' + i,
+      created_at: new Date(now - i * 86400000 * 3).toISOString(),
+      brand: r[0], region: r[1], season: r[2], format: r[3],
+      width: r[4], height: r[5],
+      source_url: 'https://www.amazon.com/', note: '미리보기용 샘플 이미지입니다.',
+      uploader: '샘플', status: i < 11 ? 'approved' : 'pending',
+      _demoSrc: demoSvg(r[4], r[5], r[6], r[7], r[0].toUpperCase(), `${r[2]} · ${r[3]}`),
+    }));
+  }
+
+  window.Archive = {
+    C, DEMO, sb, REGION, DEFAULT_SEASONS, DEFAULT_FORMATS,
+    esc, norm, safeUrl, fmtDate, imageUrl, fetchAll, checkAdmin, readDims, guessFormat, toast, demoData,
+  };
+})();
+
+</script>
+  <script>
+// 관리자: 로그인 → 대기/승인/반려 검토, 메타 수정, 승인·반려·삭제
+(function () {
+  const A = window.Archive;
+  const $ = (id) => document.getElementById(id);
+
+  let rows = [];
+  let tab = 'pending';
+  const selected = new Set();
+  const STATUS = { pending: '승인 대기', approved: '게시 중', rejected: '반려' };
+
+  // ---------------- 로그인 ----------------
+  async function init() {
+    if (A.DEMO) {
+      $('demoNotice').innerHTML = `<div class="demo-banner" style="margin-top:8px"><b>미리보기 모드</b> · config.js 설정 전이라 로그인 없이 샘플로 보여줘요. 여기서 누른 버튼은 저장되지 않아요.</div>`;
+      rows = A.demoData();
+      return showAdmin();
+    }
+    const ok = await A.checkAdmin();
+    if (ok) return showAdmin();
+    const { data: { session } } = await A.sb.auth.getSession();
+    if (session) { await A.sb.auth.signOut(); $('loginMsg').textContent = '관리자로 등록되지 않은 계정이에요.'; }
+    $('loginView').hidden = false;
+  }
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('loginMsg').textContent = '';
+    const { error } = await A.sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
+    if (error) { $('loginMsg').textContent = '이메일 또는 비밀번호를 확인해 주세요.'; return; }
+    if (!(await A.checkAdmin())) {
+      await A.sb.auth.signOut();
+      $('loginMsg').textContent = '관리자로 등록되지 않은 계정이에요.'; return;
+    }
+    $('loginView').hidden = true;
+    showAdmin();
+  });
+  $('logoutBtn').addEventListener('click', async () => { if (A.sb) await A.sb.auth.signOut(); location.reload(); });
+
+  async function showAdmin() {
+    $('adminView').hidden = false;
+    $('logoutBtn').hidden = A.DEMO;
+    if (!A.DEMO) await load();
+    render();
+  }
+
+  async function load() {
+    $('list').innerHTML = '<div class="empty" style="grid-column:1/-1">불러오는 중…</div>';
+    try {
+      rows = await A.fetchAll(() => A.sb.from('banners').select('*').order('created_at', { ascending: false }));
+    } catch (e) {
+      A.toast('불러오기 실패: ' + (e.message || e), 'error'); rows = [];
+    }
+  }
+
+  // ---------------- 렌더 ----------------
+  function fillLists() {
+    const uniq = (k, d) => [...new Set([...rows.map((r) => r[k]), ...d])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ko'));
+    $('brandList').innerHTML = uniq('brand', []).map((v) => `<option value="${A.esc(v)}">`).join('');
+    $('seasonList').innerHTML = uniq('season', A.DEFAULT_SEASONS).map((v) => `<option value="${A.esc(v)}">`).join('');
+    $('formatList').innerHTML = uniq('format', A.DEFAULT_FORMATS).map((v) => `<option value="${A.esc(v)}">`).join('');
+  }
+
+  function filtered() {
+    const reg = $('aRegion').value;
+    const q = $('aQ').value.trim().toLowerCase();
+    return rows.filter((r) => r.status === tab &&
+      (!reg || r.region === reg) &&
+      (!q || [r.brand, r.season, r.format, r.note, r.uploader].join(' ').toLowerCase().includes(q)));
+  }
+
+  function card(r) {
+    const src = A.safeUrl(r.source_url);
+    const sel = selected.has(r.id);
+    const actions = {
+      pending: `<button class="btn sm ok" data-act="approve">승인</button><button class="btn sm" data-act="reject">반려</button>`,
+      approved: `<button class="btn sm" data-act="pending">게시 내리기</button>`,
+      rejected: `<button class="btn sm ok" data-act="approve">승인</button>`,
+    }[r.status];
+    return `<div class="acard ${sel ? 'selected' : ''}" data-id="${r.id}">
+      <div class="athumb" data-zoom>
+        <img src="${A.esc(A.imageUrl(r))}" alt="" loading="lazy" />
+        <input type="checkbox" class="sel" ${sel ? 'checked' : ''} aria-label="선택" />
+        ${r.width ? `<span class="pill dark dim">${r.width}×${r.height}</span>` : ''}
+      </div>
+      <div class="abody">
+        <div><label>브랜드</label><input class="input" data-f="brand" list="brandList" value="${A.esc(r.brand)}" maxlength="80" /></div>
+        <div><label>국내/해외</label><select class="input" data-f="region">
+          <option value="domestic" ${r.region === 'domestic' ? 'selected' : ''}>국내</option>
+          <option value="global" ${r.region === 'global' ? 'selected' : ''}>해외</option></select></div>
+        <div><label>시즌</label><input class="input" data-f="season" list="seasonList" value="${A.esc(r.season)}" maxlength="60" /></div>
+        <div><label>포맷</label><input class="input" data-f="format" list="formatList" value="${A.esc(r.format)}" maxlength="60" /></div>
+        <div class="full"><label>출처 링크</label><input class="input" data-f="source_url" value="${A.esc(r.source_url || '')}" maxlength="500" /></div>
+        <div class="full"><label>메모</label><input class="input" data-f="note" value="${A.esc(r.note || '')}" maxlength="500" /></div>
+      </div>
+      <div class="ainfo">${A.fmtDate(r.created_at)} 제출${r.uploader ? ` · ${A.esc(r.uploader)}` : ''}${src ? ` · <a href="${A.esc(src)}" target="_blank" rel="noopener noreferrer">출처 열기 ↗</a>` : ''}</div>
+      <div class="aact">
+        ${actions}
+        <button class="btn sm" data-act="save">수정 저장</button>
+        <span class="spacer"></span>
+        <button class="btn sm danger" data-act="delete">삭제</button>
+      </div>
+    </div>`;
+  }
+
+  function render() {
+    fillLists();
+    const c = { pending: 0, approved: 0, rejected: 0 };
+    rows.forEach((r) => c[r.status]++);
+    $('statusTabs').innerHTML = Object.entries(STATUS)
+      .map(([k, l]) => `<button class="tab ${tab === k ? 'active' : ''}" data-tab="${k}">${l}<span class="count">${c[k]}</span></button>`).join('');
+    const list = filtered();
+    for (const id of [...selected]) if (!list.some((r) => r.id === id)) selected.delete(id);
+    $('list').innerHTML = list.length ? list.map(card).join('')
+      : `<div class="empty" style="grid-column:1/-1"><strong>${tab === 'pending' ? '검토할 배너가 없어요 🎉' : '해당하는 배너가 없어요'}</strong></div>`;
+    updateSel(list);
+  }
+
+  function updateSel(list = filtered()) {
+    const n = selected.size;
+    $('selCount').textContent = n ? `${n}개 선택됨` : '';
+    $('selAll').checked = list.length > 0 && n === list.length;
+    $('bulkApprove').disabled = !n || tab === 'approved';
+    $('bulkReject').disabled = !n || tab !== 'pending';
+    $('bulkDelete').disabled = !n;
+  }
+
+  // ---------------- 동작 ----------------
+  function readEdits(cardEl) {
+    const out = {};
+    cardEl.querySelectorAll('[data-f]').forEach((el) => { out[el.dataset.f] = A.norm(el.value); });
+    out.source_url = out.source_url ? A.safeUrl(out.source_url) || null : null;
+    out.note = out.note || null;
+    return out;
+  }
+  function validate(e) {
+    if (!e.brand || !e.season || !e.format) { A.toast('브랜드·시즌·포맷은 비울 수 없어요', 'error'); return false; }
+    return true;
+  }
+
+  async function update(ids, patch) {
+    if (!A.DEMO) {
+      const { error } = await A.sb.from('banners').update(patch).in('id', ids);
+      if (error) { A.toast('저장 실패: ' + error.message, 'error'); return false; }
+    }
+    rows.forEach((r) => { if (ids.includes(r.id)) Object.assign(r, patch); });
+    return true;
+  }
+
+  async function remove(ids) {
+    const targets = rows.filter((r) => ids.includes(r.id));
+    if (!A.DEMO) {
+      const paths = targets.map((r) => r.image_path).filter(Boolean);
+      if (paths.length) {
+        const st = await A.sb.storage.from(A.C.BUCKET).remove(paths);
+        if (st.error) console.warn('storage remove', st.error);
+      }
+      const { error } = await A.sb.from('banners').delete().in('id', ids);
+      if (error) { A.toast('삭제 실패: ' + error.message, 'error'); return false; }
+    }
+    rows = rows.filter((r) => !ids.includes(r.id));
+    return true;
+  }
+
+  const statusPatch = (s) => ({ status: s, reviewed_at: s === 'pending' ? null : new Date().toISOString() });
+
+  $('list').addEventListener('click', async (e) => {
+    const cardEl = e.target.closest('.acard'); if (!cardEl) return;
+    const id = cardEl.dataset.id;
+
+    if (e.target.classList.contains('sel')) {
+      e.target.checked ? selected.add(id) : selected.delete(id);
+      cardEl.classList.toggle('selected', e.target.checked); updateSel(); return;
+    }
+    if (e.target.closest('[data-zoom]')) {
+      $('lbImg').src = cardEl.querySelector('img').src; $('lightbox').classList.add('open'); return;
+    }
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    const act = btn.dataset.act;
+    btn.disabled = true;
+
+    if (act === 'delete') {
+      if (!confirm('이 배너를 완전히 삭제할까요? 이미지 파일도 함께 지워져요.')) { btn.disabled = false; return; }
+      if (await remove([id])) A.toast('삭제했어요');
+    } else {
+      const edits = readEdits(cardEl);
+      if (!validate(edits)) { btn.disabled = false; return; }
+      let patch = edits, msg = '저장했어요';
+      if (act === 'approve') { patch = { ...edits, ...statusPatch('approved') }; msg = '승인했어요 · 아카이브에 게시됨'; }
+      if (act === 'reject') { patch = { ...edits, ...statusPatch('rejected') }; msg = '반려했어요'; }
+      if (act === 'pending') { patch = { ...edits, ...statusPatch('pending') }; msg = '게시를 내리고 대기로 옮겼어요'; }
+      if (await update([id], patch)) A.toast(msg);
+    }
+    selected.delete(id);
+    render();
+  });
+
+  async function bulk(kind) {
+    const ids = [...selected]; if (!ids.length) return;
+    if (kind === 'delete' && !confirm(`${ids.length}개 배너를 완전히 삭제할까요? 이미지 파일도 함께 지워져요.`)) return;
+    let ok;
+    if (kind === 'delete') ok = await remove(ids);
+    else ok = await update(ids, statusPatch(kind));
+    if (ok) A.toast(`${ids.length}개 ${{ approved: '승인', rejected: '반려', delete: '삭제' }[kind]} 완료`);
+    selected.clear(); render();
+  }
+  $('bulkApprove').addEventListener('click', () => bulk('approved'));
+  $('bulkReject').addEventListener('click', () => bulk('rejected'));
+  $('bulkDelete').addEventListener('click', () => bulk('delete'));
+
+  $('selAll').addEventListener('change', (e) => {
+    const list = filtered();
+    selected.clear(); if (e.target.checked) list.forEach((r) => selected.add(r.id));
+    render();
+  });
+  $('statusTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    tab = b.dataset.tab; selected.clear(); render();
+  });
+  $('aRegion').addEventListener('change', render);
+  let qt; $('aQ').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(render, 150); });
+
+  $('lightbox').addEventListener('click', (e) => {
+    if (e.target === $('lightbox') || e.target.closest('[data-close]')) $('lightbox').classList.remove('open');
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('lightbox').classList.remove('open'); });
+
+  init();
+})();
+
+</script>
+</body>
+</html>
