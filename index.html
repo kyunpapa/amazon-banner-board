@@ -183,6 +183,15 @@ a { color: inherit; }
 }
 .textarea { height: 80px; padding: 10px 14px; resize: vertical; }
 .input:focus, .textarea:focus { border-color: #9a9a9a; }
+
+/* 선택칸(연도·국내/해외): 기본 화살표 대신 시즌 칸과 같은 ▼ */
+select.input {
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M0 0h11L5.5 7z' fill='%23111'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 20px center; background-size: 11px 7px;
+}
+
 .seg { display: flex; gap: 8px; }
 .seg label {
   flex: 1; height: 46px; border-radius: 14px; border: 2px solid var(--line);
@@ -244,7 +253,7 @@ a { color: inherit; }
 .acard .abody .full { grid-column: 1 / -1; }
 .acard .abody label { font-size: 11.5px; font-weight: 700; color: var(--ink-2); display: block; margin-bottom: 3px; }
 .acard .abody .input { height: 38px; border-radius: 10px; font-size: 13.5px; width: 100%; }
-.acard .abody select.input { padding: 0 10px; }
+.acard .abody select.input { padding: 0 32px 0 10px; background-position: right 12px center; }
 .acard .ainfo { font-size: 12px; color: var(--ink-3); padding: 0 14px; }
 .acard .aact { display: flex; gap: 6px; padding: 12px 14px 14px; flex-wrap: wrap; }
 .acard .aact .spacer { flex: 1; }
