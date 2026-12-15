@@ -17,6 +17,7 @@ create table if not exists public.banners (
   height       int,
   brand        text not null check (char_length(brand) between 1 and 80),
   region       text not null check (region in ('domestic', 'global')),  -- 국내 / 해외
+  year         smallint check (year is null or year between 2000 and 2100), -- 집행 연도
   season       text not null check (char_length(season) between 1 and 60),
   format       text not null check (char_length(format) between 1 and 60),
   source_url   text check (source_url is null or char_length(source_url) <= 500),
@@ -29,6 +30,10 @@ create table if not exists public.banners (
 
 create index if not exists banners_status_created_idx
   on public.banners (status, created_at desc);
+
+-- 이전 버전에서 만든 테이블에도 연도 컬럼 보장
+alter table public.banners add column if not exists year smallint
+  check (year is null or year between 2000 and 2100);
 
 -- ---------------------------------------------------------------------
 -- 2) 관리자 목록 (관리자 계정 1개를 여기에 등록)

@@ -275,7 +275,7 @@ a { color: inherit; }
     </a>
     <label class="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="브랜드, 시즌, 포맷, 메모로 검색" autocomplete="off" />
+      <input id="q" type="search" placeholder="브랜드, 연도, 시즌, 포맷, 메모로 검색" autocomplete="off" />
     </label>
     <button class="btn primary" id="openUpload">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>
@@ -286,6 +286,7 @@ a { color: inherit; }
 
   <section class="filters">
     <div class="tabs" id="regionTabs"></div>
+    <div class="filter-row"><span class="label">연도</span><div class="chips" id="yearChips"></div></div>
     <div class="filter-row"><span class="label">시즌</span><div class="chips" id="seasonChips"></div></div>
     <div class="filter-row"><span class="label">포맷</span><div class="chips" id="formatChips"></div></div>
     <div class="toolbar">
@@ -293,6 +294,7 @@ a { color: inherit; }
       <select class="select" id="sortSel" aria-label="정렬">
         <option value="new">최신순</option>
         <option value="old">오래된순</option>
+        <option value="year">연도 최신순</option>
         <option value="brand">브랜드 가나다순</option>
       </select>
       <button class="linkbtn" id="resetBtn">필터 초기화</button>
@@ -336,10 +338,16 @@ a { color: inherit; }
             </div>
           </div>
           <div class="field">
+            <label for="fYear">연도 <span class="req">*</span></label>
+            <select class="input" id="fYear"></select>
+            <span class="hint">배너가 집행된 해를 골라 주세요.</span>
+          </div>
+          <div class="field">
             <label for="fSeason">시즌 <span class="req">*</span></label>
-            <input class="input" id="fSeason" list="seasonList" maxlength="60" placeholder="직접 입력 (예: 홀리데이 2026)" />
+            <input class="input" id="fSeason" list="seasonList" maxlength="60" placeholder="직접 입력 (예: 홀리데이)" />
             <datalist id="seasonList"></datalist>
             <div class="quick" id="seasonQuick"></div>
+            <span class="hint" id="seasonHint">연도는 빼고 입력해 주세요. 연도를 같이 쓰면 연도 칸으로 자동으로 옮겨져요.</span>
           </div>
           <div class="field">
             <label for="fFormat">포맷 <span class="req">*</span></label>
@@ -347,15 +355,15 @@ a { color: inherit; }
             <datalist id="formatList"></datalist>
             <div class="quick" id="formatQuick"></div>
           </div>
-          <div class="field full">
-            <label for="fSource">출처 링크</label>
-            <input class="input" id="fSource" type="url" maxlength="500" placeholder="https://www.amazon.com/stores/..." />
-          </div>
           <div class="field">
             <label for="fUploader">올리는 사람</label>
             <input class="input" id="fUploader" maxlength="60" placeholder="이름 또는 팀 (선택)" />
           </div>
-          <div class="field">
+          <div class="field full">
+            <label for="fSource">출처 링크</label>
+            <input class="input" id="fSource" type="url" maxlength="500" placeholder="https://www.amazon.com/stores/..." />
+          </div>
+          <div class="field full">
             <label for="fNote">메모</label>
             <input class="input" id="fNote" maxlength="500" placeholder="참고 포인트 (선택)" />
           </div>
@@ -429,6 +437,23 @@ window.ARCHIVE_CONFIG = {
   const DEFAULT_FORMATS = [
     '가로 히어로', '헤더 스트립', '정사각 타일', '세로 타일', '모바일 히어로', '제품 그리드',
   ];
+
+  // 연도 선택지: 올해+1 ~ 2015
+  const THIS_YEAR = new Date().getFullYear();
+  const YEARS = Array.from({ length: THIS_YEAR + 1 - 2015 + 1 }, (_, i) => THIS_YEAR + 1 - i);
+
+  // 시즌에 섞여 들어온 연도를 분리: '홀리데이 2026' → { season: '홀리데이', year: 2026 }
+  //  ('2026 BFCM', '홀리데이 2026년', "Holiday '26" 도 처리)
+  function splitYear(text) {
+    let season = String(text ?? '');
+    let year = null;
+    const m4 = season.match(/(?:^|[^0-9])(20\d{2})\s*년?(?![0-9])/);
+    const m2 = !m4 && season.match(/['’`](\d{2})(?![0-9])/);
+    if (m4) { year = +m4[1]; season = season.replace(/(20\d{2})\s*년?/, ' '); }
+    else if (m2) { year = 2000 + +m2[1]; season = season.replace(/['’`]\d{2}/, ' '); }
+    season = season.replace(/[\s·\-_/,()]+$/g, '').replace(/^[\s·\-_/,()]+/g, '').replace(/\s+/g, ' ').trim();
+    return { season, year };
+  }
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -513,35 +538,35 @@ window.ARCHIVE_CONFIG = {
 
   function demoData() {
     const rows = [
-      ['Sample Glow', 'domestic', '홀리데이', '가로 히어로', 1500, 300, '#f6d6d9', '#f3e8dc'],
-      ['Sample Derm', 'global', '블랙프라이데이·사이버먼데이', '헤더 스트립', 1500, 160, '#1d1d1f', '#5a5a5f'],
-      ['Sample Leaf', 'domestic', '연중 상시', '정사각 타일', 600, 600, '#dfe9d8', '#f4f1e6'],
-      ['Sample Ocean', 'global', '여름', '가로 히어로', 1500, 300, '#cfe6f3', '#eaf4f8'],
-      ['Sample Glow', 'domestic', '뉴이어', '세로 타일', 600, 750, '#f2b3ba', '#f5f0e6'],
-      ['Sample Rice', 'domestic', '프라임데이', '가로 히어로', 1500, 300, '#fff1c9', '#f7e4d2'],
-      ['Sample Derm', 'global', '홀리데이', '정사각 타일', 600, 600, '#7b1f2c', '#c79a5b'],
-      ['Sample Ocean', 'global', '프라임데이', '헤더 스트립', 1500, 160, '#a7d3ee', '#e3f1fa'],
-      ['Sample Leaf', 'domestic', '봄', '모바일 히어로', 600, 900, '#e5efd9', '#fbe5ea'],
-      ['Sample Rice', 'domestic', '홀리데이', '헤더 스트립', 1500, 160, '#f5f0e6', '#f2b3ba'],
-      ['Sample Bloom', 'global', '발렌타인', '가로 히어로', 1500, 300, '#ffd1dc', '#ffeef2'],
-      ['Sample Bloom', 'global', '연중 상시', '세로 타일', 600, 800, '#efe3f7', '#fff4ea'],
-      ['Sample Glow', 'domestic', '신제품 런칭', '정사각 타일', 600, 600, '#f9e2c8', '#f5f0e6'],
-      ['Sample Derm', 'global', '가을', '가로 히어로', 1500, 300, '#d8c3a5', '#efe6da'],
+      ['Sample Glow', 'domestic', '홀리데이', '가로 히어로', 1500, 300, '#f6d6d9', '#f3e8dc', 2026],
+      ['Sample Derm', 'global', '블랙프라이데이·사이버먼데이', '헤더 스트립', 1500, 160, '#1d1d1f', '#5a5a5f', 2025],
+      ['Sample Leaf', 'domestic', '연중 상시', '정사각 타일', 600, 600, '#dfe9d8', '#f4f1e6', 2026],
+      ['Sample Ocean', 'global', '여름', '가로 히어로', 1500, 300, '#cfe6f3', '#eaf4f8', 2025],
+      ['Sample Glow', 'domestic', '뉴이어', '세로 타일', 600, 750, '#f2b3ba', '#f5f0e6', 2026],
+      ['Sample Rice', 'domestic', '프라임데이', '가로 히어로', 1500, 300, '#fff1c9', '#f7e4d2', 2024],
+      ['Sample Derm', 'global', '홀리데이', '정사각 타일', 600, 600, '#7b1f2c', '#c79a5b', 2025],
+      ['Sample Ocean', 'global', '프라임데이', '헤더 스트립', 1500, 160, '#a7d3ee', '#e3f1fa', 2026],
+      ['Sample Leaf', 'domestic', '봄', '모바일 히어로', 600, 900, '#e5efd9', '#fbe5ea', 2026],
+      ['Sample Rice', 'domestic', '홀리데이', '헤더 스트립', 1500, 160, '#f5f0e6', '#f2b3ba', 2024],
+      ['Sample Bloom', 'global', '발렌타인', '가로 히어로', 1500, 300, '#ffd1dc', '#ffeef2', 2026],
+      ['Sample Bloom', 'global', '연중 상시', '세로 타일', 600, 800, '#efe3f7', '#fff4ea', 2025],
+      ['Sample Glow', 'domestic', '신제품 런칭', '정사각 타일', 600, 600, '#f9e2c8', '#f5f0e6', 2026],
+      ['Sample Derm', 'global', '가을', '가로 히어로', 1500, 300, '#d8c3a5', '#efe6da', 2025],
     ];
     const now = Date.now();
     return rows.map((r, i) => ({
       id: 'demo-' + i,
       created_at: new Date(now - i * 86400000 * 3).toISOString(),
-      brand: r[0], region: r[1], season: r[2], format: r[3],
+      brand: r[0], region: r[1], season: r[2], format: r[3], year: r[8],
       width: r[4], height: r[5],
       source_url: 'https://www.amazon.com/', note: '미리보기용 샘플 이미지입니다.',
       uploader: '샘플', status: i < 11 ? 'approved' : 'pending',
-      _demoSrc: demoSvg(r[4], r[5], r[6], r[7], r[0].toUpperCase(), `${r[2]} · ${r[3]}`),
+      _demoSrc: demoSvg(r[4], r[5], r[6], r[7], r[0].toUpperCase(), `${r[8]} ${r[2]} · ${r[3]}`),
     }));
   }
 
   window.Archive = {
-    C, DEMO, sb, REGION, DEFAULT_SEASONS, DEFAULT_FORMATS,
+    C, DEMO, sb, REGION, DEFAULT_SEASONS, DEFAULT_FORMATS, THIS_YEAR, YEARS, splitYear,
     esc, norm, safeUrl, fmtDate, imageUrl, fetchAll, checkAdmin, readDims, guessFormat, toast, demoData,
   };
 })();
@@ -556,7 +581,7 @@ window.ARCHIVE_CONFIG = {
   let rows = [];          // 승인된 배너 전체
   let view = [];          // 필터 적용 결과
   let isAdmin = false;
-  const state = { region: 'all', season: '', format: '', brand: '', q: '', sort: 'new' };
+  const state = { region: 'all', year: '', season: '', format: '', brand: '', q: '', sort: 'new' };
 
   // ---------------- URL ↔ 필터 상태 ----------------
   function readHash() {
@@ -571,6 +596,9 @@ window.ARCHIVE_CONFIG = {
     const h = p.toString();
     history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
   }
+
+  const yearOf = (r) => (r.year ? String(r.year) : '');
+  const seasonLabel = (r) => (r.year ? `${r.year} ${r.season}` : r.season);
 
   // ---------------- 데이터 ----------------
   async function load() {
@@ -594,18 +622,20 @@ window.ARCHIVE_CONFIG = {
   }
 
   // ---------------- 필터 ----------------
+  const val = (r, key) => (key === 'year' ? yearOf(r) || '연도 미상' : r[key]);
   const countBy = (list, key) => {
     const m = new Map();
-    list.forEach((r) => m.set(r[key], (m.get(r[key]) || 0) + 1));
+    list.forEach((r) => m.set(val(r, key), (m.get(val(r, key)) || 0) + 1));
     return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
   };
   const matches = (r, skip) => {
     if (skip !== 'region' && state.region !== 'all' && r.region !== state.region) return false;
+    if (skip !== 'year' && state.year && val(r, 'year') !== state.year) return false;
     if (skip !== 'season' && state.season && r.season !== state.season) return false;
     if (skip !== 'format' && state.format && r.format !== state.format) return false;
     if (skip !== 'brand' && state.brand && r.brand !== state.brand) return false;
     if (state.q) {
-      const hay = [r.brand, r.season, r.format, r.note, A.REGION[r.region], r.uploader].join(' ').toLowerCase();
+      const hay = [r.brand, yearOf(r), r.season, r.format, r.note, A.REGION[r.region], r.uploader].join(' ').toLowerCase();
       if (!state.q.toLowerCase().split(/\s+/).every((t) => hay.includes(t))) return false;
     }
     return true;
@@ -621,10 +651,12 @@ window.ARCHIVE_CONFIG = {
 
     const chipHtml = (key) => {
       const list = countBy(rows.filter((r) => matches(r, key)), key);
+      if (key === 'year') list.sort((a, b) => (a[0] === '연도 미상' ? 1 : b[0] === '연도 미상' ? -1 : b[0].localeCompare(a[0])));
       if (state[key] && !list.some(([v]) => v === state[key])) list.unshift([state[key], 0]);
       return `<button class="chip ${!state[key] ? 'active' : ''}" data-k="${key}" data-v="">전체</button>` +
         list.map(([v, n]) => `<button class="chip ${state[key] === v ? 'active' : ''}" data-k="${key}" data-v="${A.esc(v)}">${A.esc(v)}<span class="n">${n}</span></button>`).join('');
     };
+    $('yearChips').innerHTML = chipHtml('year');
     $('seasonChips').innerHTML = chipHtml('season');
     $('formatChips').innerHTML = chipHtml('format');
 
@@ -641,15 +673,15 @@ window.ARCHIVE_CONFIG = {
     const ratio = r.width && r.height ? `aspect-ratio:${r.width}/${r.height};` : '';
     return `<article class="pin" tabindex="0" data-i="${i}">
       <div class="thumb" style="${ratio}">
-        <img src="${A.esc(A.imageUrl(r))}" alt="${A.esc(r.brand)} ${A.esc(r.season)} ${A.esc(r.format)}" loading="lazy" />
+        <img src="${A.esc(A.imageUrl(r))}" alt="${A.esc(r.brand)} ${A.esc(seasonLabel(r))} ${A.esc(r.format)}" loading="lazy" />
         <div class="overlay">
           <div class="top"><span class="pill dark">${A.esc(r.format)}</span></div>
-          <div class="bottom"><span class="pill">${A.esc(r.season)}</span>${r.width ? `<span class="pill">${r.width}×${r.height}</span>` : ''}</div>
+          <div class="bottom"><span class="pill">${A.esc(seasonLabel(r))}</span>${r.width ? `<span class="pill">${r.width}×${r.height}</span>` : ''}</div>
         </div>
       </div>
       <div class="meta">
         <div class="b"><span class="flag ${r.region}">${A.REGION[r.region]}</span>${A.esc(r.brand)}</div>
-        <div class="s">${A.esc(r.season)} · ${A.esc(r.format)}</div>
+        <div class="s">${A.esc(seasonLabel(r))} · ${A.esc(r.format)}</div>
       </div>
     </article>`;
   }
@@ -660,6 +692,7 @@ window.ARCHIVE_CONFIG = {
     const cmp = {
       new: (a, b) => b.created_at.localeCompare(a.created_at),
       old: (a, b) => a.created_at.localeCompare(b.created_at),
+      year: (a, b) => (b.year || 0) - (a.year || 0) || b.created_at.localeCompare(a.created_at),
       brand: (a, b) => a.brand.localeCompare(b.brand, 'ko') || b.created_at.localeCompare(a.created_at),
     }[state.sort] || (() => 0);
     view.sort(cmp);
@@ -675,7 +708,7 @@ window.ARCHIVE_CONFIG = {
     const b = e.target.closest('[data-region]'); if (!b) return;
     state.region = b.dataset.region; render();
   });
-  ['seasonChips', 'formatChips'].forEach((id) => $(id).addEventListener('click', (e) => {
+  ['yearChips', 'seasonChips', 'formatChips'].forEach((id) => $(id).addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b) return;
     state[b.dataset.k] = b.dataset.v; render();
   }));
@@ -683,7 +716,7 @@ window.ARCHIVE_CONFIG = {
   $('sortSel').addEventListener('change', (e) => { state.sort = e.target.value; render(); });
   let qt; $('q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim(); render(); }, 150); });
   $('resetBtn').addEventListener('click', () => {
-    Object.assign(state, { region: 'all', season: '', format: '', brand: '', q: '', sort: 'new' }); render();
+    Object.assign(state, { region: 'all', year: '', season: '', format: '', brand: '', q: '', sort: 'new' }); render();
   });
 
   // ---------------- 모달 공통 ----------------
@@ -699,12 +732,13 @@ window.ARCHIVE_CONFIG = {
     const r = view[i]; if (!r) return;
     lbIndex = i;
     $('lbImg').src = A.imageUrl(r);
-    $('lbImg').alt = `${r.brand} ${r.season} ${r.format}`;
+    $('lbImg').alt = `${r.brand} ${seasonLabel(r)} ${r.format}`;
     const src = A.safeUrl(r.source_url);
     $('lbSide').innerHTML = `
       <div><span class="flag ${r.region}">${A.REGION[r.region]}</span></div>
       <h3>${A.esc(r.brand)}</h3>
       <dl class="kv">
+        <dt>연도</dt><dd>${r.year ? r.year + '년' : '미상'}</dd>
         <dt>시즌</dt><dd>${A.esc(r.season)}</dd>
         <dt>포맷</dt><dd>${A.esc(r.format)}</dd>
         ${r.width ? `<dt>크기</dt><dd>${r.width} × ${r.height}px</dd>` : ''}
@@ -752,6 +786,17 @@ window.ARCHIVE_CONFIG = {
     $('seasonQuick').innerHTML = A.DEFAULT_SEASONS.slice(0, 6).map((v) => `<button type="button" data-t="fSeason">${A.esc(v)}</button>`).join('');
     $('formatQuick').innerHTML = A.DEFAULT_FORMATS.slice(0, 4).map((v) => `<button type="button" data-t="fFormat">${A.esc(v)}</button>`).join('');
   }
+  $('fYear').innerHTML = A.YEARS.map((y) => `<option value="${y}" ${y === A.THIS_YEAR ? 'selected' : ''}>${y}년</option>`).join('');
+  function moveYearOut() {
+    const { season, year } = A.splitYear($('fSeason').value);
+    if (!year) return;
+    if (A.YEARS.includes(year)) $('fYear').value = String(year);
+    $('fSeason').value = season;
+    $('seasonHint').textContent = `연도 ${year}년을 연도 칸으로 옮겼어요.`;
+  }
+  $('fSeason').addEventListener('blur', moveYearOut);
+  $('fSeason').addEventListener('change', moveYearOut);
+
   document.querySelectorAll('.quick').forEach((q) => q.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (b) $(b.dataset.t).value = b.textContent;
   }));
@@ -762,6 +807,7 @@ window.ARCHIVE_CONFIG = {
     renderPreviews();
     ['fSeason', 'fFormat', 'fSource', 'fNote'].forEach((id) => ($(id).value = ''));
     $('upStatus').textContent = '';
+    $('seasonHint').textContent = '연도는 빼고 입력해 주세요. 연도를 같이 쓰면 연도 칸으로 자동으로 옮겨져요.';
     $('progress').classList.remove('show');
     $('progress').firstElementChild.style.width = '0';
     $('submitBtn').disabled = false;
@@ -815,6 +861,8 @@ window.ARCHIVE_CONFIG = {
   $('submitBtn').addEventListener('click', async () => {
     const brand = A.norm($('fBrand').value);
     const region = document.querySelector('input[name="region"]:checked')?.value;
+    moveYearOut();
+    const year = parseInt($('fYear').value, 10) || null;
     const season = A.norm($('fSeason').value);
     const format = A.norm($('fFormat').value);
     const sourceRaw = A.norm($('fSource').value);
@@ -826,6 +874,7 @@ window.ARCHIVE_CONFIG = {
     if (!files.length) missing.push('이미지');
     if (!brand) missing.push('브랜드');
     if (!region) missing.push('국내/해외');
+    if (!year) missing.push('연도');
     if (!season) missing.push('시즌');
     if (!format) missing.push('포맷');
     if (missing.length) { $('upStatus').textContent = `${missing.join(', ')}을(를) 입력해 주세요.`; return; }
@@ -851,7 +900,7 @@ window.ARCHIVE_CONFIG = {
           if (up.error) throw up.error;
           const row = {
             image_path: path, width: f.width, height: f.height,
-            brand, region, season, format, source_url, note, uploader,
+            brand, region, year, season, format, source_url, note, uploader,
             status: isAdmin ? 'approved' : 'pending',
             reviewed_at: isAdmin ? new Date().toISOString() : null,
           };

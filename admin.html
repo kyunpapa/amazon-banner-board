@@ -305,7 +305,7 @@ a { color: inherit; }
       <button class="btn sm danger" id="bulkDelete" disabled>선택 삭제</button>
       <div style="flex:1"></div>
       <select class="select" id="aRegion"><option value="">국내+해외</option><option value="domestic">국내</option><option value="global">해외</option></select>
-      <input class="input" id="aQ" placeholder="브랜드·시즌·포맷 검색" style="height:34px;border-radius:999px;font-size:13px" />
+      <input class="input" id="aQ" placeholder="브랜드·연도·시즌·포맷 검색" style="height:34px;border-radius:999px;font-size:13px" />
     </div>
     <div class="admin-list" id="list"></div>
   </section>
@@ -362,6 +362,23 @@ window.ARCHIVE_CONFIG = {
   const DEFAULT_FORMATS = [
     '가로 히어로', '헤더 스트립', '정사각 타일', '세로 타일', '모바일 히어로', '제품 그리드',
   ];
+
+  // 연도 선택지: 올해+1 ~ 2015
+  const THIS_YEAR = new Date().getFullYear();
+  const YEARS = Array.from({ length: THIS_YEAR + 1 - 2015 + 1 }, (_, i) => THIS_YEAR + 1 - i);
+
+  // 시즌에 섞여 들어온 연도를 분리: '홀리데이 2026' → { season: '홀리데이', year: 2026 }
+  //  ('2026 BFCM', '홀리데이 2026년', "Holiday '26" 도 처리)
+  function splitYear(text) {
+    let season = String(text ?? '');
+    let year = null;
+    const m4 = season.match(/(?:^|[^0-9])(20\d{2})\s*년?(?![0-9])/);
+    const m2 = !m4 && season.match(/['’`](\d{2})(?![0-9])/);
+    if (m4) { year = +m4[1]; season = season.replace(/(20\d{2})\s*년?/, ' '); }
+    else if (m2) { year = 2000 + +m2[1]; season = season.replace(/['’`]\d{2}/, ' '); }
+    season = season.replace(/[\s·\-_/,()]+$/g, '').replace(/^[\s·\-_/,()]+/g, '').replace(/\s+/g, ' ').trim();
+    return { season, year };
+  }
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -446,35 +463,35 @@ window.ARCHIVE_CONFIG = {
 
   function demoData() {
     const rows = [
-      ['Sample Glow', 'domestic', '홀리데이', '가로 히어로', 1500, 300, '#f6d6d9', '#f3e8dc'],
-      ['Sample Derm', 'global', '블랙프라이데이·사이버먼데이', '헤더 스트립', 1500, 160, '#1d1d1f', '#5a5a5f'],
-      ['Sample Leaf', 'domestic', '연중 상시', '정사각 타일', 600, 600, '#dfe9d8', '#f4f1e6'],
-      ['Sample Ocean', 'global', '여름', '가로 히어로', 1500, 300, '#cfe6f3', '#eaf4f8'],
-      ['Sample Glow', 'domestic', '뉴이어', '세로 타일', 600, 750, '#f2b3ba', '#f5f0e6'],
-      ['Sample Rice', 'domestic', '프라임데이', '가로 히어로', 1500, 300, '#fff1c9', '#f7e4d2'],
-      ['Sample Derm', 'global', '홀리데이', '정사각 타일', 600, 600, '#7b1f2c', '#c79a5b'],
-      ['Sample Ocean', 'global', '프라임데이', '헤더 스트립', 1500, 160, '#a7d3ee', '#e3f1fa'],
-      ['Sample Leaf', 'domestic', '봄', '모바일 히어로', 600, 900, '#e5efd9', '#fbe5ea'],
-      ['Sample Rice', 'domestic', '홀리데이', '헤더 스트립', 1500, 160, '#f5f0e6', '#f2b3ba'],
-      ['Sample Bloom', 'global', '발렌타인', '가로 히어로', 1500, 300, '#ffd1dc', '#ffeef2'],
-      ['Sample Bloom', 'global', '연중 상시', '세로 타일', 600, 800, '#efe3f7', '#fff4ea'],
-      ['Sample Glow', 'domestic', '신제품 런칭', '정사각 타일', 600, 600, '#f9e2c8', '#f5f0e6'],
-      ['Sample Derm', 'global', '가을', '가로 히어로', 1500, 300, '#d8c3a5', '#efe6da'],
+      ['Sample Glow', 'domestic', '홀리데이', '가로 히어로', 1500, 300, '#f6d6d9', '#f3e8dc', 2026],
+      ['Sample Derm', 'global', '블랙프라이데이·사이버먼데이', '헤더 스트립', 1500, 160, '#1d1d1f', '#5a5a5f', 2025],
+      ['Sample Leaf', 'domestic', '연중 상시', '정사각 타일', 600, 600, '#dfe9d8', '#f4f1e6', 2026],
+      ['Sample Ocean', 'global', '여름', '가로 히어로', 1500, 300, '#cfe6f3', '#eaf4f8', 2025],
+      ['Sample Glow', 'domestic', '뉴이어', '세로 타일', 600, 750, '#f2b3ba', '#f5f0e6', 2026],
+      ['Sample Rice', 'domestic', '프라임데이', '가로 히어로', 1500, 300, '#fff1c9', '#f7e4d2', 2024],
+      ['Sample Derm', 'global', '홀리데이', '정사각 타일', 600, 600, '#7b1f2c', '#c79a5b', 2025],
+      ['Sample Ocean', 'global', '프라임데이', '헤더 스트립', 1500, 160, '#a7d3ee', '#e3f1fa', 2026],
+      ['Sample Leaf', 'domestic', '봄', '모바일 히어로', 600, 900, '#e5efd9', '#fbe5ea', 2026],
+      ['Sample Rice', 'domestic', '홀리데이', '헤더 스트립', 1500, 160, '#f5f0e6', '#f2b3ba', 2024],
+      ['Sample Bloom', 'global', '발렌타인', '가로 히어로', 1500, 300, '#ffd1dc', '#ffeef2', 2026],
+      ['Sample Bloom', 'global', '연중 상시', '세로 타일', 600, 800, '#efe3f7', '#fff4ea', 2025],
+      ['Sample Glow', 'domestic', '신제품 런칭', '정사각 타일', 600, 600, '#f9e2c8', '#f5f0e6', 2026],
+      ['Sample Derm', 'global', '가을', '가로 히어로', 1500, 300, '#d8c3a5', '#efe6da', 2025],
     ];
     const now = Date.now();
     return rows.map((r, i) => ({
       id: 'demo-' + i,
       created_at: new Date(now - i * 86400000 * 3).toISOString(),
-      brand: r[0], region: r[1], season: r[2], format: r[3],
+      brand: r[0], region: r[1], season: r[2], format: r[3], year: r[8],
       width: r[4], height: r[5],
       source_url: 'https://www.amazon.com/', note: '미리보기용 샘플 이미지입니다.',
       uploader: '샘플', status: i < 11 ? 'approved' : 'pending',
-      _demoSrc: demoSvg(r[4], r[5], r[6], r[7], r[0].toUpperCase(), `${r[2]} · ${r[3]}`),
+      _demoSrc: demoSvg(r[4], r[5], r[6], r[7], r[0].toUpperCase(), `${r[8]} ${r[2]} · ${r[3]}`),
     }));
   }
 
   window.Archive = {
-    C, DEMO, sb, REGION, DEFAULT_SEASONS, DEFAULT_FORMATS,
+    C, DEMO, sb, REGION, DEFAULT_SEASONS, DEFAULT_FORMATS, THIS_YEAR, YEARS, splitYear,
     esc, norm, safeUrl, fmtDate, imageUrl, fetchAll, checkAdmin, readDims, guessFormat, toast, demoData,
   };
 })();
@@ -571,7 +588,7 @@ window.ARCHIVE_CONFIG = {
     const q = $('aQ').value.trim().toLowerCase();
     return rows.filter((r) => r.status === tab &&
       (!reg || r.region === reg) &&
-      (!q || [r.brand, r.season, r.format, r.note, r.uploader].join(' ').toLowerCase().includes(q)));
+      (!q || [r.brand, r.year, r.season, r.format, r.note, r.uploader].join(' ').toLowerCase().includes(q)));
   }
 
   function card(r) {
@@ -593,8 +610,12 @@ window.ARCHIVE_CONFIG = {
         <div><label>국내/해외</label><select class="input" data-f="region">
           <option value="domestic" ${r.region === 'domestic' ? 'selected' : ''}>국내</option>
           <option value="global" ${r.region === 'global' ? 'selected' : ''}>해외</option></select></div>
+        <div><label>연도</label><select class="input" data-f="year">
+          ${r.year ? '' : '<option value="" selected>미상 — 선택해 주세요</option>'}
+          ${A.YEARS.map((y) => `<option value="${y}" ${r.year === y ? 'selected' : ''}>${y}년</option>`).join('')}
+          ${r.year && !A.YEARS.includes(r.year) ? `<option value="${r.year}" selected>${r.year}년</option>` : ''}</select></div>
         <div><label>시즌</label><input class="input" data-f="season" list="seasonList" value="${A.esc(r.season)}" maxlength="60" /></div>
-        <div><label>포맷</label><input class="input" data-f="format" list="formatList" value="${A.esc(r.format)}" maxlength="60" /></div>
+        <div class="full"><label>포맷</label><input class="input" data-f="format" list="formatList" value="${A.esc(r.format)}" maxlength="60" /></div>
         <div class="full"><label>출처 링크</label><input class="input" data-f="source_url" value="${A.esc(r.source_url || '')}" maxlength="500" /></div>
         <div class="full"><label>메모</label><input class="input" data-f="note" value="${A.esc(r.note || '')}" maxlength="500" /></div>
       </div>
@@ -634,12 +655,16 @@ window.ARCHIVE_CONFIG = {
   function readEdits(cardEl) {
     const out = {};
     cardEl.querySelectorAll('[data-f]').forEach((el) => { out[el.dataset.f] = A.norm(el.value); });
+    out.year = parseInt(out.year, 10) || null;
+    const sp = A.splitYear(out.season);
+    if (sp.year) { out.season = sp.season; out.year = sp.year; }  // 시즌 칸에 새로 쓴 연도가 우선
     out.source_url = out.source_url ? A.safeUrl(out.source_url) || null : null;
     out.note = out.note || null;
     return out;
   }
   function validate(e) {
     if (!e.brand || !e.season || !e.format) { A.toast('브랜드·시즌·포맷은 비울 수 없어요', 'error'); return false; }
+    if (!e.year) { A.toast('연도를 골라 주세요', 'error'); return false; }
     return true;
   }
 
