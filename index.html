@@ -116,6 +116,19 @@ a { color: inherit; }
 }
 .pin:hover .overlay, .pin:focus-visible .overlay { opacity: 1; }
 .pin .overlay .top { display: flex; justify-content: flex-end; gap: 6px; }
+.pin .meta .b .bn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pin-copy {
+  margin-left: auto; flex-shrink: 0; border: 0; background: var(--chip); color: var(--ink); border-radius: 999px;
+  height: 26px; padding: 0 10px 0 8px; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11.5px; font-weight: 700; opacity: 0; transition: opacity .15s;
+}
+.pin-copy svg { width: 13px; height: 13px; }
+.pin:hover .pin-copy, .pin:focus-within .pin-copy, .pin-copy:focus-visible { opacity: 1; }
+.pin-copy:hover { background: var(--ink); color: #fff; }
+@media (hover: none) { .pin-copy { opacity: 1; } }
+.share-box { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.share-box .btn { justify-content: center; height: 48px; font-size: 15px; }
+.share-hint { font-size: 12.5px; color: var(--ink-3); text-align: center; }
 .pin .overlay .bottom { display: flex; gap: 6px; flex-wrap: wrap; }
 .pill {
   background: rgba(255,255,255,.94); color: var(--ink); border-radius: 999px;
@@ -262,6 +275,8 @@ select.input {
   .brandmark h1 { display: none; }
   .header { padding: 0 12px; gap: 10px; }
   .btn .txt { display: none; }
+  .pin-copy span { display: none; }
+  .pin-copy { padding: 0 7px; }
   .ic-only { display: inline; }
   .filters, .board { padding-left: 12px; padding-right: 12px; }
   .masonry { column-width: 160px; column-gap: 10px; }
@@ -593,18 +608,40 @@ window.ARCHIVE_CONFIG = {
   const state = { region: 'all', year: '', season: '', format: '', brand: '', q: '', sort: 'new' };
 
   // ---------------- URL ↔ 필터 상태 ----------------
+  let openId = null;      // 지금 열려 있는 배너 (주소의 #b=…)
+  let pendingOpen = null; // 공유 링크로 들어왔을 때 열 배너
   function readHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     for (const k of Object.keys(state)) if (p.has(k)) state[k] = p.get(k);
+    pendingOpen = p.get('b');
   }
   function writeHash() {
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries(state)) {
       if (v && !(k === 'region' && v === 'all') && !(k === 'sort' && v === 'new')) p.set(k, v);
     }
+    if (openId) p.set('b', openId);
     const h = p.toString();
     history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
   }
+
+  // 배너 하나만 여는 공유 주소 (필터는 빼고 배너만)
+  const bannerLink = (r) => `${location.origin}${location.pathname}#b=${r.id}`;
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      ta.remove(); return ok;
+    }
+  }
+  async function copyBannerLink(r) {
+    const ok = await copyText(bannerLink(r));
+    A.toast(ok ? '이 배너 링크를 복사했어요' : '복사하지 못했어요. 주소창의 링크를 복사해 주세요', ok ? '' : 'error');
+  }
+  const LINK_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
 
   const yearOf = (r) => (r.year ? String(r.year) : '');
   const seasonLabel = (r) => (r.year ? `${r.year} ${r.season}` : r.season);
@@ -628,6 +665,16 @@ window.ARCHIVE_CONFIG = {
       return;
     }
     render();
+    if (pendingOpen) {
+      const id = pendingOpen; pendingOpen = null;
+      let i = view.findIndex((r) => r.id === id);
+      if (i < 0 && rows.some((r) => r.id === id)) {   // 필터에 가려져 있으면 필터를 풀고 열기
+        Object.assign(state, { region: 'all', year: '', season: '', format: '', brand: '', q: '' }); render();
+        i = view.findIndex((r) => r.id === id);
+      }
+      if (i >= 0) showLightbox(i);
+      else { A.toast('이 배너를 찾을 수 없어요. 삭제됐거나 게시가 내려간 배너예요', 'error'); writeHash(); }
+    }
   }
 
   // ---------------- 필터 ----------------
@@ -689,7 +736,8 @@ window.ARCHIVE_CONFIG = {
         </div>
       </div>
       <div class="meta">
-        <div class="b"><span class="flag ${r.region}">${A.REGION[r.region]}</span>${A.esc(r.brand)}</div>
+        <div class="b"><span class="flag ${r.region}">${A.REGION[r.region]}</span><span class="bn">${A.esc(r.brand)}</span>
+          <button class="pin-copy" data-copy="${i}" title="이 배너 링크 복사" aria-label="이 배너 링크 복사">${LINK_ICON}<span>링크 복사</span></button></div>
         <div class="s">${A.esc(seasonLabel(r))} · ${A.esc(r.format)}</div>
       </div>
     </article>`;
@@ -730,7 +778,10 @@ window.ARCHIVE_CONFIG = {
 
   // ---------------- 모달 공통 ----------------
   function openModal(el) { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
-  function closeModal(el) { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); if (!document.querySelector('.modal-bg.open')) document.body.style.overflow = ''; }
+  function closeModal(el) {
+    if (el.id === 'lightbox' && openId) { openId = null; writeHash(); }
+    el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); if (!document.querySelector('.modal-bg.open')) document.body.style.overflow = '';
+  }
   document.querySelectorAll('.modal-bg').forEach((bg) => {
     bg.addEventListener('click', (e) => { if (e.target === bg || e.target.closest('[data-close]')) closeModal(bg); });
   });
@@ -740,6 +791,7 @@ window.ARCHIVE_CONFIG = {
   function showLightbox(i) {
     const r = view[i]; if (!r) return;
     lbIndex = i;
+    openId = r.id; writeHash();
     $('lbImg').src = A.imageUrl(r);
     $('lbImg').alt = `${r.brand} ${seasonLabel(r)} ${r.format}`;
     const src = A.safeUrl(r.source_url);
@@ -759,14 +811,23 @@ window.ARCHIVE_CONFIG = {
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="btn sm" href="${A.esc(A.imageUrl(r))}" target="_blank" rel="noopener">원본 이미지</a>
         <button class="btn sm" data-filter-brand="${A.esc(r.brand)}">이 브랜드 모아보기</button>
+      </div>
+      <div class="share-box">
+        <button class="btn primary" data-copy-open>${LINK_ICON}이 배너 링크 복사</button>
+        <span class="share-hint">받는 사람은 이 배너만 바로 열려요</span>
       </div>`;
     openModal($('lightbox'));
   }
-  $('grid').addEventListener('click', (e) => { const p = e.target.closest('.pin'); if (p) showLightbox(+p.dataset.i); });
-  $('grid').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const p = e.target.closest('.pin'); if (p) showLightbox(+p.dataset.i); } });
+  $('grid').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-copy]');
+    if (c) { e.stopPropagation(); copyBannerLink(view[+c.dataset.copy]); return; }
+    const p = e.target.closest('.pin'); if (p) showLightbox(+p.dataset.i);
+  });
+  $('grid').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.target.closest('[data-copy]')) { const p = e.target.closest('.pin'); if (p) showLightbox(+p.dataset.i); } });
   $('lbPrev').addEventListener('click', () => showLightbox((lbIndex - 1 + view.length) % view.length));
   $('lbNext').addEventListener('click', () => showLightbox((lbIndex + 1) % view.length));
   $('lbSide').addEventListener('click', (e) => {
+    if (e.target.closest('[data-copy-open]')) { copyBannerLink(view[lbIndex]); return; }
     const b = e.target.closest('[data-filter-brand]'); if (!b) return;
     state.brand = b.dataset.filterBrand; closeModal($('lightbox')); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
   });
