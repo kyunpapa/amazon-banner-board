@@ -240,6 +240,42 @@ select.input {
 }
 .navbtn.prev { left: 16px; } .navbtn.next { right: 16px; }
 
+/* ---------- 이미지 확대 보기 (줌 뷰어) ---------- */
+.lightbox .stage { position: relative; }
+.lightbox .stage img { cursor: zoom-in; }
+.zoom-tip {
+  position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(17,17,17,.78); color: #fff; font-size: 12.5px; font-weight: 600; padding: 7px 12px;
+  border-radius: 999px; pointer-events: none; opacity: 0; transform: translateY(4px); transition: .18s;
+}
+.lightbox .stage:hover .zoom-tip { opacity: 1; transform: none; }
+.zoomer { position: fixed; inset: 0; z-index: 180; background: #000; display: none; user-select: none; -webkit-user-select: none; }
+.zoomer.open { display: block; animation: zmIn .18s ease; }
+@keyframes zmIn { from { opacity: 0; } }
+.zm-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.zm-stage img {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; max-height: none;
+  will-change: transform; cursor: grab; -webkit-user-drag: none;
+}
+.zm-stage.dragging img { cursor: grabbing; }
+.zm-stage.anim img { transition: transform .22s ease; }
+.zm-close {
+  position: absolute; top: 16px; right: 16px; width: 46px; height: 46px; border-radius: 50%; border: 0;
+  background: rgba(255,255,255,.12); color: #fff; font-size: 28px; line-height: 1; display: grid; place-items: center;
+}
+.zm-close:hover { background: rgba(255,255,255,.24); }
+.zm-close:focus:not(:focus-visible) { outline: none; }
+.zm-bar {
+  position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
+  background: rgba(255,255,255,.12); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 999px; padding: 4px;
+}
+.zm-bar button { height: 40px; min-width: 40px; border: 0; background: transparent; color: #fff; font-size: 22px; line-height: 1; border-radius: 999px; }
+.zm-bar button:hover { background: rgba(255,255,255,.16); }
+.zm-bar .zm-pct { font-size: 13px; font-weight: 700; min-width: 66px; font-variant-numeric: tabular-nums; }
+.zm-hint { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.5); font-size: 12.5px; pointer-events: none; white-space: nowrap; }
+@media (hover: none) { .zoom-tip { opacity: 1; transform: none; } }
+@media (max-width: 860px) { .zm-hint { display: none; } }
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0;
@@ -415,10 +451,22 @@ select.input {
     <button class="navbtn prev" id="lbPrev" aria-label="이전">‹</button>
     <div class="modal" role="dialog" aria-modal="true">
       <button class="close-x" data-close>&times;</button>
-      <div class="stage"><img id="lbImg" alt="" /></div>
+      <div class="stage"><img id="lbImg" alt="" title="클릭해서 크게 보기" /><span class="zoom-tip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>클릭해서 크게 보기</span></div>
       <div class="side" id="lbSide"></div>
     </div>
     <button class="navbtn next" id="lbNext" aria-label="다음">›</button>
+  </div>
+
+  <!-- 이미지 확대 보기 -->
+  <div class="zoomer" id="zoomer" role="dialog" aria-modal="true" aria-label="이미지 확대 보기" aria-hidden="true">
+    <div class="zm-stage" id="zmStage"><img id="zmImg" alt="" draggable="false" /></div>
+    <div class="zm-hint">휠·핀치로 확대/축소 · 드래그로 이동 · 더블클릭으로 맞춤 · 빈 곳 클릭 또는 ESC로 닫기</div>
+    <button class="zm-close" id="zmClose" aria-label="닫기">&times;</button>
+    <div class="zm-bar">
+      <button id="zmOut" aria-label="축소">−</button>
+      <button id="zmPct" class="zm-pct" title="화면에 맞추기">100%</button>
+      <button id="zmIn" aria-label="확대">+</button>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -837,6 +885,139 @@ window.ARCHIVE_CONFIG = {
       if (e.key === 'ArrowLeft') $('lbPrev').click();
       if (e.key === 'ArrowRight') $('lbNext').click();
     }
+  });
+
+  // ---------------- 이미지 확대 보기 ----------------
+  const zm = $('zoomer'), zmStage = $('zmStage'), zmImg = $('zmImg');
+  const Z = { s: 1, x: 0, y: 0, w: 0, h: 0, fit: 1, min: .1, max: 8 };
+  const zoomIsOpen = () => zm.classList.contains('open');
+  const zCenter = () => [zmStage.clientWidth / 2, zmStage.clientHeight / 2];
+  function zApply(anim) {
+    zmStage.classList.toggle('anim', !!anim);
+    zmImg.style.transform = `translate(${Z.x}px, ${Z.y}px) scale(${Z.s})`;
+    $('zmPct').textContent = Math.round(Z.s * 100) + '%';
+  }
+  // 화면보다 작으면 가운데 정렬, 크면 가장자리가 화면 안쪽으로 들어오지 않게
+  function zClamp() {
+    const vw = zmStage.clientWidth, vh = zmStage.clientHeight, w = Z.w * Z.s, h = Z.h * Z.s;
+    Z.x = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, Z.x));
+    Z.y = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, Z.y));
+  }
+  function zCalcFit() {
+    const vw = zmStage.clientWidth, vh = zmStage.clientHeight, pad = vw < 860 ? 16 : 48;
+    Z.fit = Math.min((vw - pad * 2) / Z.w, (vh - pad * 2 - 80) / Z.h, 1);
+    Z.min = Z.fit * 0.5; Z.max = Math.max(8, Z.fit * 4);
+  }
+  function zFit(anim) { zCalcFit(); Z.s = Z.fit; zClamp(); zApply(anim); }
+  function zZoomAt(ns, cx, cy, anim) {
+    ns = Math.min(Z.max, Math.max(Z.min, ns));
+    const k = ns / Z.s;
+    Z.x = cx - (cx - Z.x) * k; Z.y = cy - (cy - Z.y) * k; Z.s = ns;
+    zClamp(); zApply(anim);
+  }
+  function zToggle(cx, cy) {
+    if (Z.s > Z.fit * 1.05) zFit(true);
+    else zZoomAt(Z.fit < 1 ? 1 : Z.fit * 2.5, cx, cy, true);
+  }
+  function openZoom() {
+    const src = $('lbImg').currentSrc || $('lbImg').src; if (!src) return;
+    zmImg.alt = $('lbImg').alt;
+    zmImg.style.visibility = 'hidden';
+    zm.classList.add('open'); zm.setAttribute('aria-hidden', 'false');
+    const ready = () => {
+      if (!zmImg.naturalWidth) return;
+      Z.w = zmImg.naturalWidth; Z.h = zmImg.naturalHeight; zFit(false); zmImg.style.visibility = '';
+    };
+    zmImg.onload = ready;
+    if (zmImg.src !== src) zmImg.src = src;
+    if (zmImg.complete) ready();
+    $('zmClose').focus({ preventScroll: true });
+  }
+  function closeZoom() { zm.classList.remove('open'); zm.setAttribute('aria-hidden', 'true'); ptrs.clear(); gesture = null; }
+
+  $('lbImg').addEventListener('click', openZoom);
+  $('zmClose').addEventListener('click', closeZoom);
+  $('zmIn').addEventListener('click', () => zZoomAt(Z.s * 1.5, ...zCenter(), true));
+  $('zmOut').addEventListener('click', () => zZoomAt(Z.s / 1.5, ...zCenter(), true));
+  $('zmPct').addEventListener('click', () => zFit(true));
+
+  // 마우스 휠 / 트랙패드 핀치(ctrl+wheel)
+  zmStage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    zZoomAt(Z.s * Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
+  }, { passive: false });
+
+  // 드래그 이동 + 터치 핀치 줌 + 더블클릭/더블탭
+  const ptrs = new Map();
+  let gesture = null, moved = false, downOnBg = false, lastTap = { t: 0, x: 0, y: 0 };
+  function zStartGesture() {
+    const p = [...ptrs.values()];
+    if (p.length === 1) gesture = { type: 'pan', sx: p[0].x, sy: p[0].y, ox: Z.x, oy: Z.y };
+    else if (p.length >= 2) {
+      const [a, b] = p, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      gesture = { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: Z.s, px: (cx - Z.x) / Z.s, py: (cy - Z.y) / Z.s };
+    }
+  }
+  zmStage.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    zmStage.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) { moved = false; downOnBg = e.target === zmStage; }
+    zmStage.classList.remove('anim'); zmStage.classList.add('dragging');
+    zStartGesture();
+  });
+  zmStage.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId) || !gesture) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = [...ptrs.values()];
+    if (gesture.type === 'pan') {
+      const dx = p[0].x - gesture.sx, dy = p[0].y - gesture.sy;
+      if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+      Z.x = gesture.ox + dx; Z.y = gesture.oy + dy;
+    } else if (p.length >= 2) {
+      moved = true;
+      const [a, b] = p, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      Z.s = Math.min(Z.max, Math.max(Z.min, gesture.s * Math.hypot(a.x - b.x, a.y - b.y) / gesture.d));
+      Z.x = cx - gesture.px * Z.s; Z.y = cy - gesture.py * Z.s;
+    }
+    zClamp(); zApply(false);
+  });
+  function zEndPointer(e) {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size) { zStartGesture(); return; }
+    gesture = null; zmStage.classList.remove('dragging');
+    if (moved || e.type === 'pointercancel') return;
+    if (downOnBg) { closeZoom(); return; }
+    const now = Date.now();
+    if (now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+      zToggle(e.clientX, e.clientY); lastTap.t = 0;
+    } else lastTap = { t: now, x: e.clientX, y: e.clientY };
+  }
+  zmStage.addEventListener('pointerup', zEndPointer);
+  zmStage.addEventListener('pointercancel', zEndPointer);
+
+  // 확대 보기가 열려 있을 땐 키 입력을 먼저 가로채서 상세 모달이 닫히거나 넘어가지 않게
+  window.addEventListener('keydown', (e) => {
+    if (!zoomIsOpen()) return;
+    const k = e.key;
+    if (k === 'Escape') closeZoom();
+    else if (k === '+' || k === '=') zZoomAt(Z.s * 1.5, ...zCenter(), true);
+    else if (k === '-' || k === '_') zZoomAt(Z.s / 1.5, ...zCenter(), true);
+    else if (k === '0') zFit(true);
+    else if (k.startsWith('Arrow')) {
+      const step = 80;
+      if (k === 'ArrowLeft') Z.x += step; if (k === 'ArrowRight') Z.x -= step;
+      if (k === 'ArrowUp') Z.y += step; if (k === 'ArrowDown') Z.y -= step;
+      zClamp(); zApply(true);
+    } else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+  window.addEventListener('resize', () => {
+    if (!zoomIsOpen() || !Z.w) return;
+    const atFit = Math.abs(Z.s - Z.fit) < 1e-3;
+    zCalcFit(); if (atFit) Z.s = Z.fit; zClamp(); zApply(false);
   });
 
   // ---------------- 업로드 ----------------
