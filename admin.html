@@ -241,6 +241,14 @@ select.input {
 .login { width: min(400px, 100%); display: flex; flex-direction: column; gap: 12px; }
 .login h2 { margin: 0 0 6px; font-size: 26px; text-align: center; }
 .login p { text-align: center; color: var(--ink-2); margin: 0 0 10px; font-size: 14px; }
+.opt-panel {
+  margin: 12px 24px 0; padding: 14px 16px; border-radius: 16px; background: var(--chip, #f1f1f1);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; line-height: 1.5;
+}
+.opt-panel .msg { flex: 1; min-width: 240px; }
+.opt-panel .msg b { font-weight: 800; }
+.opt-panel .bar { flex-basis: 100%; height: 6px; border-radius: 99px; background: #ddd; overflow: hidden; }
+.opt-panel .bar i { display: block; height: 100%; width: 0; background: var(--ink, #111); transition: width .2s; }
 .admin-bar { display: flex; align-items: center; gap: 10px; padding: 8px 24px 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
 .admin-list { padding: 16px 24px 80px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
 .acard { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
@@ -339,9 +347,11 @@ input[data-combo]:focus { cursor: text; }
       <button class="btn sm" id="bulkReject" disabled>선택 반려</button>
       <button class="btn sm danger" id="bulkDelete" disabled>선택 삭제</button>
       <div style="flex:1"></div>
+      <button class="btn sm" id="optBtn" title="기존 PNG·JPG 이미지를 화질 검사 후 WebP로 바꿔 용량을 줄여요">이미지 최적화</button>
       <select class="select" id="aRegion"><option value="">국내+해외</option><option value="domestic">국내</option><option value="global">해외</option></select>
       <input class="input" id="aQ" placeholder="브랜드·연도·시즌·포맷 검색" style="height:34px;border-radius:999px;font-size:13px" />
     </div>
+    <div class="opt-panel" id="optPanel" hidden></div>
     <div class="admin-list" id="list"></div>
   </section>
 
@@ -832,6 +842,107 @@ window.ARCHIVE_CONFIG = {
     rows = rows.filter((r) => !ids.includes(r.id));
     return true;
   }
+
+
+  // ---------------- 기존 이미지 최적화 (PNG·JPG → WebP 일괄 변환) ----------------
+  // 업로드 페이지와 같은 화질 검사를 거쳐, 통과한 이미지만 WebP로 바꿔요.
+  // 순서: 원본 내려받기 → 변환·화질 검사 → 새 파일 올리기 → DB 경로 변경 → 원본 파일 삭제
+  // 중간에 실패하면 그 이미지는 원래 상태 그대로 남아요.
+  const WEBP_QUALITIES = [0.92, 0.97];   // 첫 시도 → 화질 기준 미달이면 더 높은 품질로 한 번 더
+  const MIN_PSNR = 35;                   // 이 값(dB) 이상이어야 변환본 사용. 35 이상이면 눈으로 구분하기 어려운 수준
+  const MIN_SAVING = 0.8;                // 원본의 80%보다 작아질 때만 변환본 사용
+  function pixelsOf(src, w, h) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.drawImage(src, 0, 0);
+    return { cv, data: g.getImageData(0, 0, w, h).data };
+  }
+  function psnr(a, b) {
+    let se = 0, n = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      if (a[i + 3] === 0 && b[i + 3] === 0) continue;  // 둘 다 완전 투명한 픽셀은 비교에서 제외
+      const r = a[i] - b[i], g = a[i + 1] - b[i + 1], bl = a[i + 2] - b[i + 2], al = a[i + 3] - b[i + 3];
+      se += r * r + g * g + bl * bl + al * al; n += 4;
+    }
+    return n ? 10 * Math.log10(65025 / Math.max(se / n, 1e-9)) : 99;
+  }
+  async function optimizeImage(file) {
+    if (!/^image\/(png|jpeg)$/.test(file.type)) return { file };
+    try {
+      const bmp = await createImageBitmap(file);
+      const { cv, data: orig } = pixelsOf(bmp, bmp.width, bmp.height);
+      for (const q of WEBP_QUALITIES) {
+        const blob = await new Promise((res) => cv.toBlob(res, 'image/webp', q));
+        if (!blob || blob.type !== 'image/webp') break;            // WebP 변환 미지원 브라우저
+        if (blob.size > file.size * MIN_SAVING) break;               // 별로 안 줄면 원본 유지
+        const back = await createImageBitmap(blob);
+        const score = psnr(orig, pixelsOf(back, bmp.width, bmp.height).data);
+        if (score >= MIN_PSNR) {
+          const name = file.name.replace(/\.(png|jpe?g)$/i, '') + '.webp';
+          return { file: new File([blob], name, { type: 'image/webp' }), saved: file.size - blob.size, psnr: score };
+        }
+      }
+    } catch (e) { console.warn('이미지 최적화를 건너뛰고 원본을 올려요', e); }
+    return { file };
+  }
+
+
+  const optTargets = () => rows.filter((r) => /\.(png|jpe?g)$/i.test(r.image_path || ''));
+  let optRunning = false, optStop = false;
+  function optPanel(html) { const el = $('optPanel'); el.hidden = !html; el.innerHTML = html || ''; }
+  $('optBtn').addEventListener('click', () => {
+    if (optRunning) return;
+    if (A.DEMO) { A.toast('미리보기 모드에서는 쓸 수 없어요'); return; }
+    const t = optTargets();
+    if (!t.length) { A.toast('최적화할 PNG·JPG 이미지가 없어요'); return; }
+    optPanel(`<span class="msg">PNG·JPG 이미지 <b>${t.length}장</b>을 WebP로 바꿔요. 화질 검사를 통과한 이미지만 바뀌고, 나머지는 원본 그대로 둬요.<br>
+      바뀐 이미지의 <b>원본 파일은 삭제돼서 되돌릴 수 없어요.</b> 배너 정보와 공유 링크는 그대로예요.</span>
+      <button class="btn sm primary" id="optGo">변환 시작</button><button class="btn sm" id="optCancel">취소</button>`);
+  });
+  $('optPanel').addEventListener('click', async (e) => {
+    if (e.target.closest('#optCancel')) { optPanel(''); return; }
+    if (e.target.closest('#optStop')) { optStop = true; e.target.disabled = true; e.target.textContent = '멈추는 중…'; return; }
+    if (e.target.closest('#optClose')) { optPanel(''); return; }
+    if (!e.target.closest('#optGo') || optRunning) return;
+    const list = optTargets();
+    optRunning = true; optStop = false; $('optBtn').disabled = true;
+    let done = 0, conv = 0, kept = 0, saved = 0; const fails = [];
+    const draw = () => optPanel(`<span class="msg">변환 중… <b>${done} / ${list.length}</b> · 변환 ${conv}장 · 원본 유지 ${kept}장 · ${(saved / 1048576).toFixed(1)}MB 절약<br>
+      창을 닫지 말아 주세요.</span><button class="btn sm" id="optStop">중지</button>
+      <div class="bar"><i style="width:${(done / list.length) * 100}%"></i></div>`);
+    draw();
+    for (const r of list) {
+      if (optStop) break;
+      const oldPath = r.image_path;
+      try {
+        const dl = await A.sb.storage.from(A.C.BUCKET).download(oldPath);
+        if (dl.error) throw dl.error;
+        const type = /\.png$/i.test(oldPath) ? 'image/png' : 'image/jpeg';
+        const file = new File([dl.data], oldPath.split('/').pop(), { type });
+        const opt = await optimizeImage(file);
+        if (opt.file.type !== 'image/webp') { kept++; }
+        else {
+          const newPath = oldPath.replace(/\.(png|jpe?g)$/i, '.webp');
+          const up = await A.sb.storage.from(A.C.BUCKET).upload(newPath, opt.file, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
+          if (up.error) throw up.error;
+          const { error } = await A.sb.from('banners').update({ image_path: newPath }).eq('id', r.id);
+          if (error) { await A.sb.storage.from(A.C.BUCKET).remove([newPath]); throw error; }
+          r.image_path = newPath;
+          const rm = await A.sb.storage.from(A.C.BUCKET).remove([oldPath]);
+          if (rm.error) console.warn('원본 삭제 실패(새 이미지는 정상 적용됨)', oldPath, rm.error);
+          conv++; saved += opt.saved;
+        }
+      } catch (err) {
+        console.error('최적화 실패', oldPath, err); fails.push(r.brand || oldPath);
+      }
+      done++; draw();
+    }
+    optRunning = false; $('optBtn').disabled = false;
+    optPanel(`<span class="msg">${optStop ? '중지했어요. ' : '완료했어요. '}<b>${conv}장</b>을 WebP로 바꿔 <b>${(saved / 1048576).toFixed(1)}MB</b>를 줄였어요.
+      화질 기준을 넘지 못한 ${kept}장은 원본 그대로 뒀어요.${fails.length ? ` 실패 ${fails.length}장(${A.esc(fails.join(', '))})은 그대로 남아 있어요.` : ''}</span>
+      <button class="btn sm" id="optClose">닫기</button>`);
+    render();
+  });
 
   const statusPatch = (s) => ({ status: s, reviewed_at: s === 'pending' ? null : new Date().toISOString() });
 
