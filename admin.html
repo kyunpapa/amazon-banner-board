@@ -241,6 +241,15 @@ select.input {
 .login { width: min(400px, 100%); display: flex; flex-direction: column; gap: 12px; }
 .login h2 { margin: 0 0 6px; font-size: 26px; text-align: center; }
 .login p { text-align: center; color: var(--ink-2); margin: 0 0 10px; font-size: 14px; }
+.storage-gauge { margin: 14px 24px 2px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 18px; display: grid; gap: 9px; }
+.storage-gauge .sg-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; font-size: 13.5px; }
+.storage-gauge .sg-top .t { font-weight: 700; }
+.storage-gauge .sg-top b { font-size: 16px; letter-spacing: -.01em; }
+.storage-gauge .sg-bar { height: 10px; border-radius: 99px; background: var(--chip, #f1f1f1); overflow: hidden; }
+.storage-gauge .sg-bar i { display: block; height: 100%; min-width: 6px; border-radius: 99px; background: var(--ink, #111); transition: width .5s ease; }
+.storage-gauge.warn .sg-bar i { background: #e08a00; }
+.storage-gauge.danger .sg-bar i { background: var(--danger, #d33); }
+.storage-gauge .sg-sub { font-size: 12.5px; color: var(--ink-2, #666); }
 .opt-panel {
   margin: 12px 24px 0; padding: 14px 16px; border-radius: 16px; background: var(--chip, #f1f1f1);
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; line-height: 1.5;
@@ -337,6 +346,7 @@ input[data-combo]:focus { cursor: text; }
 
   <!-- 관리 -->
   <section id="adminView" hidden>
+    <div class="storage-gauge" id="storageGauge" hidden></div>
     <div class="tabs" id="statusTabs" style="padding-top:6px"></div>
     <div class="admin-bar">
       <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600">
@@ -488,6 +498,7 @@ window.ARCHIVE_CONFIG = {
   BUCKET: 'banners',
   MAX_FILE_MB: 10,
   MAX_FILES_PER_UPLOAD: 20,
+  STORAGE_LIMIT_MB: 1024,   // 저장 공간 한도 (Supabase Free 플랜 1GB). 플랜을 올리면 이 숫자만 바꾸면 돼요
 };
 
 </script>
@@ -715,6 +726,7 @@ window.ARCHIVE_CONFIG = {
     $('logoutBtn').hidden = A.DEMO;
     if (!A.DEMO) await load();
     render();
+    refreshGauge();
   }
 
   async function load() {
@@ -840,6 +852,7 @@ window.ARCHIVE_CONFIG = {
       if (error) { A.toast('삭제 실패: ' + error.message, 'error'); return false; }
     }
     rows = rows.filter((r) => !ids.includes(r.id));
+    refreshGauge();
     return true;
   }
 
@@ -871,9 +884,11 @@ window.ARCHIVE_CONFIG = {
     try {
       const bmp = await createImageBitmap(file);
       const { cv, data: orig } = pixelsOf(bmp, bmp.width, bmp.height);
+      let checked = false;  // 실제로 검사를 거쳐 '원본 유지'로 판정됐는지 (미지원·오류와 구분)
       for (const q of WEBP_QUALITIES) {
         const blob = await new Promise((res) => cv.toBlob(res, 'image/webp', q));
         if (!blob || blob.type !== 'image/webp') break;            // WebP 변환 미지원 브라우저
+        checked = true;
         if (blob.size > file.size * MIN_SAVING) break;               // 별로 안 줄면 원본 유지
         const back = await createImageBitmap(blob);
         const score = psnr(orig, pixelsOf(back, bmp.width, bmp.height).data);
@@ -882,20 +897,25 @@ window.ARCHIVE_CONFIG = {
           return { file: new File([blob], name, { type: 'image/webp' }), saved: file.size - blob.size, psnr: score };
         }
       }
+      return { file, checked };
     } catch (e) { console.warn('이미지 최적화를 건너뛰고 원본을 올려요', e); }
     return { file };
   }
 
 
-  const optTargets = () => rows.filter((r) => /\.(png|jpe?g)$/i.test(r.image_path || ''));
+  // .orig 표시가 붙은 이미지는 이미 화질 검사에서 '원본 유지'로 판정된 것 → 다시 검사하지 않아요
+  const isKeptOrig = (p) => /\.orig\.(png|jpe?g)$/i.test(p || '');
+  const optTargets = () => rows.filter((r) => /\.(png|jpe?g)$/i.test(r.image_path || '') && !isKeptOrig(r.image_path));
   let optRunning = false, optStop = false;
   function optPanel(html) { const el = $('optPanel'); el.hidden = !html; el.innerHTML = html || ''; }
   $('optBtn').addEventListener('click', () => {
     if (optRunning) return;
     if (A.DEMO) { A.toast('미리보기 모드에서는 쓸 수 없어요'); return; }
     const t = optTargets();
-    if (!t.length) { A.toast('최적화할 PNG·JPG 이미지가 없어요'); return; }
-    optPanel(`<span class="msg">PNG·JPG 이미지 <b>${t.length}장</b>을 WebP로 바꿔요. 화질 검사를 통과한 이미지만 바뀌고, 나머지는 원본 그대로 둬요.<br>
+    const keptN = rows.filter((r) => isKeptOrig(r.image_path)).length;
+    const keptNote = keptN ? ` (화질 기준으로 원본 유지가 확인된 ${keptN}장은 제외)` : '';
+    if (!t.length) { A.toast('최적화할 PNG·JPG 이미지가 없어요' + keptNote); return; }
+    optPanel(`<span class="msg">PNG·JPG 이미지 <b>${t.length}장</b>을 WebP로 바꿔요${keptNote}. 화질 검사를 통과한 이미지만 바뀌고, 나머지는 원본 그대로 둬요.<br>
       바뀐 이미지의 <b>원본 파일은 삭제돼서 되돌릴 수 없어요.</b> 배너 정보와 공유 링크는 그대로예요.</span>
       <button class="btn sm primary" id="optGo">변환 시작</button><button class="btn sm" id="optCancel">취소</button>`);
   });
@@ -920,7 +940,20 @@ window.ARCHIVE_CONFIG = {
         const type = /\.png$/i.test(oldPath) ? 'image/png' : 'image/jpeg';
         const file = new File([dl.data], oldPath.split('/').pop(), { type });
         const opt = await optimizeImage(file);
-        if (opt.file.type !== 'image/webp') { kept++; }
+        if (opt.file.type !== 'image/webp') {
+          kept++;
+          if (opt.checked) {
+            // 원본 유지로 판정 → 파일 이름에 .orig 표시를 달아 다음부터 건너뛰어요 (파일 내용은 그대로)
+            const keepPath = oldPath.replace(/\.(png|jpe?g)$/i, '.orig.$1');
+            const mv = await A.sb.storage.from(A.C.BUCKET).move(oldPath, keepPath);
+            if (mv.error) console.warn('원본 유지 표시 실패(다음에 다시 검사돼요)', oldPath, mv.error);
+            else {
+              const { error } = await A.sb.from('banners').update({ image_path: keepPath }).eq('id', r.id);
+              if (error) { await A.sb.storage.from(A.C.BUCKET).move(keepPath, oldPath); console.warn('원본 유지 표시 되돌림', error); }
+              else r.image_path = keepPath;
+            }
+          }
+        }
         else {
           const newPath = oldPath.replace(/\.(png|jpe?g)$/i, '.webp');
           const up = await A.sb.storage.from(A.C.BUCKET).upload(newPath, opt.file, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
@@ -938,11 +971,58 @@ window.ARCHIVE_CONFIG = {
       done++; draw();
     }
     optRunning = false; $('optBtn').disabled = false;
+    refreshGauge();
     optPanel(`<span class="msg">${optStop ? '중지했어요. ' : '완료했어요. '}<b>${conv}장</b>을 WebP로 바꿔 <b>${(saved / 1048576).toFixed(1)}MB</b>를 줄였어요.
-      화질 기준을 넘지 못한 ${kept}장은 원본 그대로 뒀어요.${fails.length ? ` 실패 ${fails.length}장(${A.esc(fails.join(', '))})은 그대로 남아 있어요.` : ''}</span>
+      화질 기준을 넘지 못한 ${kept}장은 원본 그대로 두고, 다음 최적화부터는 건너뛰어요.${fails.length ? ` 실패 ${fails.length}장(${A.esc(fails.join(', '))})은 그대로 남아 있어요.` : ''}</span>
       <button class="btn sm" id="optClose">닫기</button>`);
     render();
   });
+
+  // ---------------- 저장 공간 게이지 ----------------
+  // 저장소의 실제 파일 크기를 모두 더해서 한도 대비 사용량과, 앞으로 올릴 수 있는 장수(평균 크기 기준)를 보여줘요.
+  const LIMIT_BYTES = (A.C.STORAGE_LIMIT_MB || 1024) * 1048576;
+  async function listAllFiles(prefix = '') {
+    const out = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await A.sb.storage.from(A.C.BUCKET).list(prefix, { limit: 1000, offset });
+      if (error) throw error;
+      for (const it of data) {
+        const p = prefix ? `${prefix}/${it.name}` : it.name;
+        if (it.id === null) out.push(...await listAllFiles(p));   // 폴더
+        else out.push({ path: p, size: it.metadata?.size || 0 });
+      }
+      if (data.length < 1000) break;
+    }
+    return out;
+  }
+  const fmtSize = (b) => b >= 1073741824 ? `${(b / 1073741824).toFixed(2)}GB` : b >= 1048576 ? `${(b / 1048576).toFixed(1)}MB` : `${Math.round(b / 1024)}KB`;
+  let gaugeBusy = false;
+  async function refreshGauge() {
+    if (A.DEMO || gaugeBusy) return;
+    gaugeBusy = true;
+    const el = $('storageGauge');
+    try {
+      const files = (await listAllFiles()).filter((f) => f.size > 0);
+      const used = files.reduce((a, f) => a + f.size, 0);
+      const pct = (used / LIMIT_BYTES) * 100;
+      const left = Math.max(0, LIMIT_BYTES - used);
+      const avg = files.length ? used / files.length : 150 * 1024;
+      const more = Math.floor(left / avg);
+      const moreTxt = more >= 1000 ? `${(Math.floor(more / 100) * 100).toLocaleString('ko-KR')}장` : `${more.toLocaleString('ko-KR')}장`;
+      el.className = 'storage-gauge' + (pct >= 90 ? ' danger' : pct >= 70 ? ' warn' : '');
+      el.innerHTML = `
+        <div class="sg-top">
+          <span><span class="t">저장 공간</span> &nbsp;<b>${fmtSize(used)}</b> / ${fmtSize(LIMIT_BYTES)} 사용 · ${pct < 0.1 ? '0.1% 미만' : pct.toFixed(1) + '%'}</span>
+          <span>앞으로 약 <b>${moreTxt}</b> 더 올릴 수 있어요</span>
+        </div>
+        <div class="sg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(1)}"><i style="width:${Math.min(100, pct)}%"></i></div>
+        <div class="sg-sub">남은 공간 ${fmtSize(left)} · 이미지 ${files.length}개 · 장당 평균 ${fmtSize(avg)} 기준 추정${pct >= 90 ? ' · 공간이 거의 찼어요. 오래된 배너를 정리하거나 플랜을 올려 주세요' : pct >= 70 ? ' · 공간이 70% 넘게 찼어요' : ''}</div>`;
+      el.hidden = false;
+    } catch (e) {
+      console.warn('저장 공간 확인 실패', e); el.hidden = true;
+    }
+    gaugeBusy = false;
+  }
 
   const statusPatch = (s) => ({ status: s, reviewed_at: s === 'pending' ? null : new Date().toISOString() });
 
